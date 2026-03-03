@@ -1,0 +1,136 @@
+{
+  "projectType": "saas",
+  "projectName": "Blog Marketing Platform",
+  "projectDescription": "A full-stack digital marketing and blog management platform with user roles, content management, analytics, and community features.",
+  "theme": "almond",
+  "primaryColor": "#3B82F6",
+  "lightColor": "#60A5FA",
+  "darkColor": "#2563EB",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/blog-management",
+              "features/user-roles",
+              "features/comments-system",
+              "features/analytics",
+              "features/categories-keywords"
+            ]
+          },
+          {
+            "group": "User Guides",
+            "pages": [
+              "guides/creating-posts",
+              "guides/managing-users",
+              "guides/moderation",
+              "guides/admin-dashboard"
+            ]
+          },
+          {
+            "group": "Developer Guide",
+            "pages": [
+              "development/architecture",
+              "development/services",
+              "development/components",
+              "development/state-management"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/auth/login",
+              "api/auth/register",
+              "api/auth/tokens"
+            ]
+          },
+          {
+            "group": "Posts",
+            "pages": [
+              "api/posts/overview",
+              "api/posts/crud",
+              "api/posts/statistics",
+              "api/posts/interactions"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api/users/overview",
+              "api/users/crud",
+              "api/users/profiles"
+            ]
+          },
+          {
+            "group": "Comments",
+            "pages": [
+              "api/comments/overview",
+              "api/comments/moderation"
+            ]
+          },
+          {
+            "group": "Categories",
+            "pages": [
+              "api/categories/overview",
+              "api/categories/management"
+            ]
+          },
+          {
+            "group": "RBAC",
+            "pages": [
+              "api/rbac/roles",
+              "api/rbac/permissions"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Blog post creation and management with rich MDX editor",
+    "Role-based access control with 6 user roles (creator, admin, editor, writer, author, commenter)",
+    "Comments system with moderation and nested replies",
+    "Analytics dashboard with post statistics and engagement metrics",
+    "Categories and keywords management for content organization",
+    "User profiles with activity tracking and social links",
+    "Real-time interactions (likes, views, shares)",
+    "Admin panel for user and content management"
+  ],
+  "publicApiSurface": [
+    "POST /api/v1/auth/login - User authentication",
+    "POST /api/v1/auth/register - User registration",
+    "GET /api/v1/posts - List all posts",
+    "POST /api/v1/posts - Create new post",
+    "GET /api/v1/posts/:id - Get post by ID",
+    "PATCH /api/v1/posts/:id - Update post",
+    "DELETE /api/v1/posts/:id - Delete post",
+    "GET /api/v1/posts/populares - Get popular posts",
+    "GET /api/v1/posts/trending - Get trending posts",
+    "POST /api/v1/posts/:id/like - Like a post",
+    "GET /api/v1/categorias - List categories",
+    "POST /api/v1/categorias - Create category",
+    "GET /api/v1/comentarios - List comments",
+    "POST /api/v1/comentarios - Create comment",
+    "GET /api/v1/users - List users",
+    "PATCH /api/v1/users/:id/role - Change user role",
+    "GET /api/v1/roles - List roles",
+    "GET /api/v1/permisos - List permissions",
+    "POST /api/v1/roles/:roleId/permisos/:permisoId - Assign permission to role"
+  ]
+}
