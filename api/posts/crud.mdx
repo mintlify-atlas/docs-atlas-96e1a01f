@@ -1,0 +1,481 @@
+---
+title: 'Post CRUD Operations'
+description: 'Create, read, update, and delete blog posts'
+icon: 'pencil'
+---
+
+## Get All Posts
+
+Retrieve a list of all posts.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getAllPosts(): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const posts = await getAllPosts();
+console.log(`Retrieved ${posts.length} posts`);
+```
+</CodeGroup>
+
+### Response
+
+Returns an array of Post objects.
+
+```json
+[
+  {
+    "id": 1,
+    "title": "Getting Started with Blog Marketing",
+    "slug": "getting-started-with-blog-marketing",
+    "excerpt": "Learn the fundamentals of blog marketing...",
+    "status": "published",
+    "authorId": 3,
+    "author": {
+      "id": 3,
+      "name": "Jane Doe",
+      "avatar": "https://ui-avatars.com/api/?name=Jane+Doe"
+    },
+    "views": 1247,
+    "likes": 89,
+    "createdAt": "2024-01-15T10:30:00Z",
+    "publishedAt": "2024-01-16T08:00:00Z"
+  }
+]
+```
+
+---
+
+## Get Post by ID
+
+Retrieve a single post by its ID.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostById(postId: number): Promise<Post | null>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts/123 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const post = await getPostById(123);
+if (post) {
+  console.log(post.title);
+} else {
+  console.log('Post not found');
+}
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  The unique identifier of the post
+</ParamField>
+
+### Response
+
+Returns a Post object or `null` if not found.
+
+---
+
+## Get Complete Posts
+
+Retrieve posts with all relations (categories, keywords, author details).
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsCompletos(limit: number = 20): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/completos?limit=10" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const posts = await getPostsCompletos(10);
+// Posts include full category and keyword data
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="20">
+  Maximum number of posts to return
+</ParamField>
+
+### Response
+
+Returns an array of Post objects with all related data populated.
+
+---
+
+## Create Post
+
+Create a new blog post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function createPost(postData: Partial<Post>): Promise<Post>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "My New Post",
+    "content": "This is the post content...",
+    "status": "draft",
+    "categoryId": 5
+  }'
+```
+
+```typescript JavaScript
+const newPost = await createPost({
+  title: "Introduction to API Documentation",
+  content: "Writing great API docs is essential...",
+  excerpt: "A guide to creating effective API documentation",
+  status: "draft",
+  categoryId: 12,
+  tags: ["api", "documentation", "technical-writing"],
+  seo: {
+    metaTitle: "API Documentation Guide",
+    metaDescription: "Learn how to write excellent API docs",
+    focusKeyword: "api documentation"
+  }
+});
+
+console.log(`Created post with ID: ${newPost.id}`);
+```
+</CodeGroup>
+
+### Request Body
+
+<ParamField body="title" type="string" required>
+  Post title (required)
+</ParamField>
+
+<ParamField body="content" type="string" required>
+  Post content (HTML or Markdown)
+</ParamField>
+
+<ParamField body="slug" type="string">
+  Custom URL slug (auto-generated from title if not provided)
+</ParamField>
+
+<ParamField body="excerpt" type="string">
+  Short description of the post
+</ParamField>
+
+<ParamField body="status" type="string" default="draft">
+  Initial status: `draft`, `published`, `pending`, or `rejected`
+</ParamField>
+
+<ParamField body="categoryId" type="number">
+  Primary category ID
+</ParamField>
+
+<ParamField body="tags" type="array">
+  Array of tag strings (will be converted to keywords)
+</ParamField>
+
+<ParamField body="featuredImage" type="string">
+  URL to featured image
+</ParamField>
+
+<ParamField body="featured" type="boolean" default="false">
+  Mark as featured post
+</ParamField>
+
+<ParamField body="allowComments" type="boolean" default="true">
+  Enable comments on this post
+</ParamField>
+
+<ParamField body="isPinned" type="boolean" default="false">
+  Pin post to top of listings
+</ParamField>
+
+<ParamField body="seo" type="object">
+  SEO metadata object
+  <Expandable title="seo properties">
+    <ParamField body="metaTitle" type="string">
+      SEO title (defaults to post title)
+    </ParamField>
+    <ParamField body="metaDescription" type="string">
+      SEO description (defaults to excerpt)
+    </ParamField>
+    <ParamField body="focusKeyword" type="string">
+      Primary keyword for SEO
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+### Response
+
+Returns the created Post object with generated ID and timestamps.
+
+---
+
+## Update Post
+
+Update an existing post. Partial updates are supported.
+
+<CodeGroup>
+```typescript Function Signature
+export async function updatePost(
+  postId: number,
+  postData: Partial<Post>
+): Promise<Post | null>
+```
+
+```bash cURL
+curl -X PATCH https://api.yourdomain.com/posts/123 \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Updated Title",
+    "content": "Updated content..."
+  }'
+```
+
+```typescript JavaScript
+const updatedPost = await updatePost(123, {
+  title: "Updated Title",
+  excerpt: "New excerpt",
+  featured: true
+});
+
+if (updatedPost) {
+  console.log('Post updated successfully');
+}
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to update
+</ParamField>
+
+<ParamField body="postData" type="Partial<Post>" required>
+  Object containing fields to update (only include fields you want to change)
+</ParamField>
+
+### Response
+
+Returns the updated Post object or `null` if not found.
+
+---
+
+## Update Post Status
+
+Change the status of a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function updatePostStatus(
+  postId: number,
+  newStatus: 'draft' | 'published' | 'pending' | 'rejected'
+): Promise<Post | null>
+```
+
+```bash cURL
+curl -X PATCH https://api.yourdomain.com/posts/123/status \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "estado_id": 3
+  }'
+```
+
+```typescript JavaScript
+// Publish a draft post
+const publishedPost = await updatePostStatus(123, 'published');
+
+// Send for review
+const pendingPost = await updatePostStatus(456, 'pending');
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to update
+</ParamField>
+
+<ParamField body="newStatus" type="string" required>
+  New status: `draft`, `published`, `pending`, or `rejected`
+</ParamField>
+
+### Response
+
+Returns the updated Post object with new status.
+
+---
+
+## Delete Post
+
+Permanently delete a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function deletePost(postId: number): Promise<boolean>
+```
+
+```bash cURL
+curl -X DELETE https://api.yourdomain.com/posts/123 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const deleted = await deletePost(123);
+if (deleted) {
+  console.log('Post deleted successfully');
+} else {
+  console.log('Failed to delete post');
+}
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to delete
+</ParamField>
+
+### Response
+
+Returns `true` if deletion was successful, `false` otherwise.
+
+<Warning>
+  Post deletion is permanent and cannot be undone. Consider archiving posts instead by setting status to `rejected`.
+</Warning>
+
+---
+
+## Bulk Actions
+
+Perform actions on multiple posts at once.
+
+<CodeGroup>
+```typescript Function Signature
+export async function bulkAction(
+  ids: number[],
+  action: 'publish' | 'draft' | 'delete'
+): Promise<void>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/bulk \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ids": [123, 456, 789],
+    "action": "publish"
+  }'
+```
+
+```typescript JavaScript
+// Publish multiple posts
+await bulkAction([123, 456, 789], 'publish');
+
+// Move posts to draft
+await bulkAction([321, 654], 'draft');
+
+// Delete multiple posts
+await bulkAction([111, 222], 'delete');
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField body="ids" type="number[]" required>
+  Array of post IDs to perform action on
+</ParamField>
+
+<ParamField body="action" type="string" required>
+  Action to perform: `publish`, `draft`, or `delete`
+</ParamField>
+
+### Actions
+
+- `publish` - Changes status to `published`
+- `draft` - Changes status to `draft`
+- `delete` - Permanently deletes the posts
+
+---
+
+## Upload Featured Image
+
+Upload and set a featured image for a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function uploadPostFeaturedImage(
+  postId: number,
+  file: File
+): Promise<{ featuredImageUrl: string }>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/upload-featured-image \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -F "file=@image.jpg"
+```
+
+```typescript JavaScript
+const fileInput = document.querySelector('input[type="file"]');
+const file = fileInput.files[0];
+
+const { featuredImageUrl } = await uploadPostFeaturedImage(123, file);
+console.log(`Image uploaded: ${featuredImageUrl}`);
+
+// Update post with the new image
+await updatePost(123, { featuredImage: featuredImageUrl });
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+<ParamField body="file" type="File" required>
+  Image file to upload (JPEG, PNG, WebP supported)
+</ParamField>
+
+### Response
+
+<ResponseField name="featuredImageUrl" type="string">
+  URL of the uploaded image
+</ResponseField>
+
+---
+
+## Helper Functions
+
+### Get Pending Posts
+
+Get all posts awaiting review.
+
+```typescript
+export function getPendingPosts(): Post[]
+```
+
+Returns an array of posts with status `pending`. Useful for review queues and notifications.
+
+<Note>
+  This function works with the local store in mock mode. In production, use `getAllPosts()` and filter by status.
+</Note>

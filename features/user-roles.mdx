@@ -1,0 +1,420 @@
+---
+title: 'User Roles & Permissions'
+description: 'Six user roles with granular permission control for team collaboration'
+icon: 'users-gear'
+---
+
+## Overview
+
+The Blog Marketing Platform implements a robust Role-Based Access Control (RBAC) system with 6 distinct user roles, each with specific permissions that control access to features and content management capabilities.
+
+## User Roles
+
+<CardGroup cols={3}>
+  <Card title="Creador" icon="crown" color="#9333EA">
+    Platform owner with complete access to all features and settings
+  </Card>
+  <Card title="Administrador" icon="user-shield" color="#DC2626">
+    System manager with user and content oversight capabilities
+  </Card>
+  <Card title="Editor" icon="pen-to-square" color="#2563EB">
+    Content manager who can edit any post and moderate comments
+  </Card>
+  <Card title="Escritor" icon="feather" color="#059669">
+    Content creator who can write and submit posts for review
+  </Card>
+  <Card title="Autor" icon="user-pen" color="#F59E0B">
+    Writer who can publish posts directly without review
+  </Card>
+  <Card title="Comentador" icon="message" color="#6B7280">
+    Reader with commenting and reaction privileges only
+  </Card>
+</CardGroup>
+
+## Role Details
+
+### 1. Creador (Creator)
+
+**Role ID:** 1  
+**Access Level:** Complete platform control
+
+<Note>
+  This is the highest privilege level, typically assigned to the platform owner or founder.
+</Note>
+
+**Permissions:**
+- `admin_completo` - Full administrative access
+- `asignar_roles` - Assign and modify user roles
+- `crear_categoria` - Create content categories
+- `editar_categoria` - Edit category settings
+- `eliminar_categoria` - Delete categories
+- `crear_post` - Create blog posts
+- `editar_post_cualquiera` - Edit any post
+- `editar_post_propio` - Edit own posts
+- `publicar_post` - Publish posts
+- `rechazar_post` - Reject post submissions
+- `comentar` - Write comments
+- `reaccionar` - React to content
+
+**Capabilities:**
+- Full system configuration
+- User role management
+- Complete content control
+- Analytics access
+- Platform settings
+
+---
+
+### 2. Administrador (Administrator)
+
+**Role ID:** 2  
+**Access Level:** System management
+
+**Permissions:**
+- `asignar_roles` - Manage user roles
+- `crear_categoria` - Create categories
+- `editar_categoria` - Edit categories
+- `eliminar_categoria` - Delete categories
+- `editar_post_cualquiera` - Edit any post
+- `publicar_post` - Publish posts
+- `rechazar_post` - Reject submissions
+- `crear_post` - Create posts
+- `editar_post_propio` - Edit own posts
+- `comentar` - Comment on posts
+- `reaccionar` - React to content
+
+**Capabilities:**
+- User management
+- Content oversight
+- Category management
+- Comment moderation
+- Analytics dashboard
+
+**Restrictions:**
+- Cannot modify system-critical settings
+- Cannot delete the creator account
+
+---
+
+### 3. Editor
+
+**Role ID:** 3  
+**Access Level:** Content management
+
+**Permissions:**
+- `editar_post_cualquiera` - Edit any user's posts
+- `publicar_post` - Publish posts
+- `rechazar_post` - Reject submissions
+- `crear_post` - Create own posts
+- `editar_post_propio` - Edit own posts
+- `comentar` - Write comments
+- `reaccionar` - React to content
+
+**Capabilities:**
+- Review and approve posts
+- Edit content from any author
+- Manage editorial workflow
+- Moderate comments
+- Access content analytics
+
+**Restrictions:**
+- Cannot create or delete categories
+- Cannot manage users or roles
+- Cannot access system settings
+
+---
+
+### 4. Escritor (Writer)
+
+**Role ID:** 4  
+**Access Level:** Content creation
+
+**Permissions:**
+- `crear_post` - Create blog posts
+- `editar_post_propio` - Edit own posts only
+- `comentar` - Write comments
+- `reaccionar` - React to content
+
+**Capabilities:**
+- Create new posts
+- Edit own draft posts
+- Submit posts for review
+- View own analytics
+- Comment on published posts
+
+**Restrictions:**
+- Cannot publish posts directly (requires approval)
+- Cannot edit other users' posts
+- Cannot manage categories
+- Limited analytics access (own posts only)
+
+<Note>
+  Posts created by Writers enter "Pending Review" status and require approval from an Editor or Administrator before publication.
+</Note>
+
+---
+
+### 5. Autor (Author)
+
+**Role ID:** 5  
+**Access Level:** Independent publishing
+
+**Permissions:**
+- `crear_post` - Create posts
+- `editar_post_propio` - Edit own posts
+- `publicar_post` - Publish own posts directly
+- `comentar` - Write comments
+- `reaccionar` - React to content
+
+**Capabilities:**
+- Create and publish posts independently
+- Edit own published posts
+- View own post analytics
+- Manage own content
+
+**Restrictions:**
+- Cannot edit others' posts
+- Cannot manage categories
+- Cannot moderate comments
+
+**Key Difference from Writer:**
+- Authors can publish posts directly without editorial review
+- Suitable for trusted, experienced content creators
+
+---
+
+### 6. Comentador (Commenter)
+
+**Role ID:** 6  
+**Access Level:** Reader engagement
+
+**Permissions:**
+- `comentar` - Write comments
+- `reaccionar` - React to posts and comments
+
+**Capabilities:**
+- Read all published posts
+- Write and edit own comments
+- Like posts and comments
+- Reply to other comments
+
+**Restrictions:**
+- Cannot create posts
+- Cannot access dashboard
+- Cannot view analytics
+- Cannot moderate content
+
+---
+
+## Permission Types
+
+The platform defines 12 core permissions:
+
+```typescript
+type Permission = 
+  | 'admin_completo'           // Full admin access
+  | 'asignar_roles'            // Role management
+  | 'comentar'                 // Write comments
+  | 'crear_categoria'          // Create categories
+  | 'crear_post'               // Create posts
+  | 'editar_categoria'         // Edit categories
+  | 'editar_post_cualquiera'   // Edit any post
+  | 'editar_post_propio'       // Edit own posts
+  | 'eliminar_categoria'       // Delete categories
+  | 'publicar_post'            // Publish posts
+  | 'reaccionar'               // React to content
+  | 'rechazar_post';           // Reject posts
+```
+
+## Managing Roles & Permissions
+
+### Get All Roles
+
+```typescript
+import { getAllRoles } from '@/services/rbacService';
+
+const roles = await getAllRoles();
+// Returns:
+// [
+//   { id: 1, nombre: 'Creador', descripcion: 'Acceso completo' },
+//   { id: 2, nombre: 'Administrador', descripcion: 'Gestión del sistema' },
+//   ...
+// ]
+```
+
+### Get All Permissions
+
+```typescript
+import { getAllPermisos } from '@/services/rbacService';
+
+const permissions = await getAllPermisos();
+```
+
+### Assign Permission to Role
+
+```typescript
+import { assignPermisoToRole } from '@/services/rbacService';
+
+// Give Editor role the ability to moderate comments
+await assignPermisoToRole(3, 15); // roleId: 3, permisoId: 15
+```
+
+### Revoke Permission
+
+```typescript
+import { revokePermisoFromRole } from '@/services/rbacService';
+
+// Remove permission from role
+await revokePermisoFromRole(roleId, permisoId);
+```
+
+### Check Role Permission
+
+```typescript
+import { roleHasPermiso } from '@/services/rbacService';
+
+const canModerate = await roleHasPermiso(3, 'moderar_comentarios');
+if (canModerate) {
+  // Allow moderation actions
+}
+```
+
+### Get Role Permissions
+
+```typescript
+import { getPermisosDeRol } from '@/services/rbacService';
+
+const editorPermissions = await getPermisosDeRol(3);
+console.log('Editor can:', editorPermissions);
+```
+
+## User Role Assignment
+
+### Change User Role
+
+```typescript
+import { changeUserRole } from '@/services/usersService';
+
+// Promote user to Editor
+await changeUserRole(userId, 'editor');
+
+// Downgrade to Commenter
+await changeUserRole(userId, 'comentador');
+```
+
+<Warning>
+  Only users with the `asignar_roles` permission (Creador and Administrador) can change user roles. Attempting to change roles without permission will fail.
+</Warning>
+
+## Role-Based UI Access
+
+The platform controls UI elements based on user roles:
+
+```typescript
+import { useAuth } from '@/hooks/useAuth';
+
+function Dashboard() {
+  const { user } = useAuth();
+  
+  const canPublish = user.permissions.includes('publicar_post');
+  const canEditAny = user.permissions.includes('editar_post_cualquiera');
+  const canManageUsers = user.permissions.includes('asignar_roles');
+  
+  return (
+    <div>
+      {canPublish && <PublishButton />}
+      {canEditAny && <EditAllPostsButton />}
+      {canManageUsers && <UserManagementPanel />}
+    </div>
+  );
+}
+```
+
+## Permission Matrix
+
+| Feature | Creador | Admin | Editor | Escritor | Autor | Comentador |
+|---------|---------|-------|--------|----------|-------|------------|
+| Create Posts | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Edit Own Posts | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| Edit Any Post | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Publish Posts | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| Reject Posts | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Create Categories | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Manage Categories | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Assign Roles | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Moderate Comments | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Write Comments | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| View Analytics | Full | Full | Content | Own | Own | ❌ |
+| System Settings | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+## User Statistics by Role
+
+Each user tracks role-specific statistics:
+
+```typescript
+interface User {
+  id: number;
+  role: Role;
+  permissions: Permission[];
+  stats: {
+    postsCreated?: number;          // Escritor, Autor
+    commentsApproved?: number;      // Editor
+    usersManaged?: number;          // Admin, Creador
+    postsEdited?: number;           // Editor
+    postsPublished?: number;        // Editor, Autor
+    commentsModerated?: number;     // Editor
+    totalViews?: number;            // All content creators
+  };
+}
+```
+
+## Best Practices
+
+<CardGroup cols={2}>
+  <Card title="Role Assignment" icon="user-check">
+    - Start new users as Comentador
+    - Promote based on contribution quality
+    - Use Escritor for trial content creators
+    - Reserve Autor for trusted writers
+  </Card>
+  <Card title="Security" icon="shield">
+    - Regularly audit role assignments
+    - Limit Administrador count
+    - Review permissions quarterly
+    - Never share Creador access
+  </Card>
+  <Card title="Workflow" icon="diagram-project">
+    - Editorial teams: Editor + Escritor
+    - Trusted bloggers: Autor role
+    - Guest writers: Escritor with review
+    - Community: Comentador by default
+  </Card>
+  <Card title="Analytics" icon="chart-line">
+    - Track role effectiveness
+    - Monitor content quality by role
+    - Adjust permissions based on needs
+    - Provide role-based training
+  </Card>
+</CardGroup>
+
+## Creating Custom Roles
+
+While the platform includes 6 default roles, administrators can create custom roles:
+
+```typescript
+import { createRol } from '@/services/rbacService';
+
+const newRole = await createRol({
+  nombre: 'Content Curator',
+  descripcion: 'Manages featured content and collections'
+});
+
+// Assign specific permissions
+await assignPermisoToRole(newRole.id, permisoId);
+```
+
+## Related Features
+
+- [Blog Management](/features/blog-management) - Content creation workflows
+- [Comments System](/features/comments-system) - Comment moderation permissions
+- [Analytics](/features/analytics) - Role-based analytics access

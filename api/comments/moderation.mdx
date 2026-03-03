@@ -1,0 +1,610 @@
+---
+title: 'Comment Moderation'
+description: 'Moderate comments, update statuses, handle spam, and process user reports'
+icon: 'shield-check'
+---
+
+## Introduction
+
+The Comment Moderation API provides tools for managing comment quality, handling spam, processing user reports, and maintaining a healthy community discussion environment.
+
+<Note>
+  All moderation actions are tracked with moderator information and timestamps for audit purposes.
+</Note>
+
+---
+
+## Comment Status Lifecycle
+
+Comments flow through different statuses based on moderation actions:
+
+```mermaid
+graph LR
+    A[pending] --> B[approved]
+    A --> C[spam]
+    A --> D[rejected]
+    B --> C
+    B --> D
+```
+
+### Status Types
+
+<ParamField body="status" type="enum">
+  **pending**: Awaiting moderation review (default for new comments)
+  
+  **approved**: Approved by moderator and visible to users
+  
+  **spam**: Marked as spam and hidden from view
+  
+  **rejected**: Rejected by moderator (not spam, but violates guidelines)
+</ParamField>
+
+---
+
+## Update Comment Status
+
+Moderate a comment by updating its status with optional moderation notes.
+
+### Endpoint
+
+```http
+PATCH /api/comments/{commentId}/moderate
+```
+
+### Function Signature
+
+```typescript
+updateCommentStatus(
+  commentId: number,
+  newStatus: 'pending' | 'approved' | 'spam' | 'rejected',
+  notes?: string
+): Promise<Comment | null>
+```
+
+### Parameters
+
+<ParamField path="commentId" type="number" required>
+  ID of the comment to moderate
+</ParamField>
+
+<ParamField body="status" type="string" required>
+  New status: `pending`, `approved`, `spam`, or `rejected`
+</ParamField>
+
+<ParamField body="moderated_by" type="number" required>
+  ID of the moderator performing the action (auto-populated from auth)
+</ParamField>
+
+<ParamField body="moderation_notes" type="string">
+  Optional notes explaining the moderation decision
+</ParamField>
+
+### Response
+
+<ResponseField name="id" type="number">
+  Comment ID
+</ResponseField>
+
+<ResponseField name="status" type="string">
+  Updated status
+</ResponseField>
+
+<ResponseField name="moderated_by" type="number">
+  ID of the moderator who performed the action
+</ResponseField>
+
+<ResponseField name="moderated_at" type="string">
+  ISO 8601 timestamp of moderation action
+</ResponseField>
+
+<ResponseField name="moderation_notes" type="string | null">
+  Moderation notes (if provided)
+</ResponseField>
+
+Returns the updated comment object with moderation fields populated, or `null` if the comment was not found.
+
+### Example Request
+
+<CodeGroup>
+
+```typescript Approve Comment
+const updated = await updateCommentStatus(
+  123,
+  'approved',
+  'Content is appropriate and adds value'
+);
+
+if (updated) {
+  console.log(`Comment ${updated.id} approved`);
+  console.log(`Moderated by: ${updated.moderatedBy}`);
+  console.log(`At: ${updated.moderatedAt}`);
+}
+```
+
+```typescript Mark as Spam
+const updated = await updateCommentStatus(
+  456,
+  'spam',
+  'Automated spam detection triggered'
+);
+```
+
+```typescript Reject Comment
+const updated = await updateCommentStatus(
+  789,
+  'rejected',
+  'Violates community guidelines - personal attacks'
+);
+```
+
+```bash cURL
+curl -X PATCH "https://api.example.com/api/comments/123/moderate" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": 123,
+    "status": "approved",
+    "moderated_by": 42,
+    "moderation_notes": "Content is appropriate"
+  }'
+```
+
+</CodeGroup>
+
+<Warning>
+  Moderation actions are permanent and cannot be undone automatically. Always include clear moderation notes to document decisions for future reference.
+</Warning>
+
+---
+
+## Report Comment
+
+Allow users to report inappropriate comments for moderator review.
+
+### Endpoint
+
+```http
+POST /api/comments/{commentId}/report
+```
+
+### Function Signature
+
+```typescript
+reportComment(
+  commentId: number,
+  reportData: {
+    reason: string;
+    description?: string;
+  }
+): Promise<boolean>
+```
+
+### Parameters
+
+<ParamField path="commentId" type="number" required>
+  ID of the comment being reported
+</ParamField>
+
+<ParamField body="reason" type="string" required>
+  Primary reason for the report
+</ParamField>
+
+<ParamField body="description" type="string">
+  Optional detailed description providing additional context
+</ParamField>
+
+### Common Report Reasons
+
+- **spam**: Commercial spam or promotional content
+- **harassment**: Personal attacks or harassment
+- **hate-speech**: Hate speech or discriminatory content
+- **inappropriate**: Sexual or otherwise inappropriate content
+- **misinformation**: False or misleading information
+- **off-topic**: Unrelated to the discussion
+- **other**: Other violations (requires description)
+
+### Response
+
+Returns `true` if the report was successfully submitted, `false` otherwise.
+
+<Note>
+  Reports are queued for moderator review. The comment remains visible until a moderator takes action.
+</Note>
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const reported = await reportComment(789, {
+  reason: 'harassment',
+  description: 'Contains personal attacks against another user'
+});
+
+if (reported) {
+  console.log('Report submitted successfully');
+}
+```
+
+```typescript Spam Report
+const reported = await reportComment(456, {
+  reason: 'spam',
+  description: 'Commercial link with no relevant content'
+});
+```
+
+```bash cURL
+curl -X POST "https://api.example.com/api/comments/789/report" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "reason": "harassment",
+    "description": "Contains personal attacks against another user"
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Batch Moderation Operations
+
+### Approve Multiple Comments
+
+Efficiently approve multiple comments at once.
+
+```typescript
+// Approve all pending comments for a specific post
+const pendingComments = getPendingComments();
+const postComments = pendingComments.filter(c => c.postId === 42);
+
+for (const comment of postComments) {
+  await updateCommentStatus(
+    comment.id,
+    'approved',
+    'Bulk approval after review'
+  );
+}
+```
+
+### Mark Multiple as Spam
+
+Bulk mark comments as spam based on pattern matching.
+
+```typescript
+// Mark all comments from a specific user as spam
+const userComments = commentsStore.filter(c => c.authorId === 999);
+
+for (const comment of userComments) {
+  await updateCommentStatus(
+    comment.id,
+    'spam',
+    'User account identified as spam bot'
+  );
+}
+```
+
+<Warning>
+  Batch operations should be used carefully. Always verify the selection criteria before executing bulk moderation actions.
+</Warning>
+
+---
+
+## Moderation Dashboard Data
+
+### Get Pending Comments
+
+Retrieve all comments awaiting moderation.
+
+```typescript
+getPendingComments(): Comment[]
+```
+
+Returns an array of all comments with `status === 'pending'`.
+
+### Example Usage
+
+<CodeGroup>
+
+```typescript TypeScript
+const pending = getPendingComments();
+console.log(`${pending.length} comments awaiting moderation`);
+
+// Sort by creation date (oldest first)
+const sorted = pending.sort((a, b) => 
+  new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+);
+
+// Display for moderator review
+sorted.forEach(comment => {
+  console.log(`[${comment.id}] ${comment.author.name}: ${comment.content}`);
+});
+```
+
+```typescript Filter by Post
+// Get pending comments for a specific post
+const pending = getPendingComments();
+const postPending = pending.filter(c => c.postId === 42);
+
+console.log(`${postPending.length} pending comments on post 42`);
+```
+
+</CodeGroup>
+
+---
+
+## Moderation Statistics
+
+Get detailed statistics about comment moderation activity.
+
+### General Statistics
+
+```typescript
+const stats = await getCommentsStats();
+
+console.log(`Total comments: ${stats.total}`);
+console.log(`Approved: ${stats.approved} (${(stats.approved/stats.total*100).toFixed(1)}%)`);
+console.log(`Pending: ${stats.pending}`);
+console.log(`Spam: ${stats.spam}`);
+```
+
+### Moderation Metrics
+
+<ResponseField name="total" type="number">
+  Total number of comments in the system
+</ResponseField>
+
+<ResponseField name="approved" type="number">
+  Comments that passed moderation
+</ResponseField>
+
+<ResponseField name="pending" type="number">
+  Comments awaiting moderator review
+</ResponseField>
+
+<ResponseField name="spam" type="number">
+  Comments marked as spam
+</ResponseField>
+
+<ResponseField name="approval_rate" type="number">
+  Percentage of approved vs total moderated comments
+</ResponseField>
+
+---
+
+## Moderation Best Practices
+
+### 1. Review Guidelines
+
+<Note>
+  **Approve**: Content that adds value, follows guidelines, and is respectful
+  
+  **Reject**: Guideline violations that aren't spam (off-topic, low-quality)
+  
+  **Spam**: Commercial spam, bot-generated content, malicious links
+</Note>
+
+### 2. Documentation
+
+Always include moderation notes for:
+- Rejected comments (explain guideline violation)
+- Spam markings (describe spam pattern)
+- Edge cases (document reasoning for future reference)
+
+```typescript
+// Good: Clear documentation
+await updateCommentStatus(
+  123,
+  'rejected',
+  'Violates rule 3: Personal attacks. User targeted specific individual.'
+);
+
+// Bad: No documentation
+await updateCommentStatus(123, 'rejected');
+```
+
+### 3. Consistency
+
+Maintain consistent moderation standards:
+
+```typescript
+// Create reusable moderation reasons
+const MODERATION_REASONS = {
+  SPAM_COMMERCIAL: 'Commercial spam - promotional content without value',
+  HARASSMENT: 'Rule violation - harassment or personal attacks',
+  OFF_TOPIC: 'Off-topic - not relevant to post discussion',
+  LOW_QUALITY: 'Low quality - no substantive content'
+};
+
+await updateCommentStatus(
+  commentId,
+  'spam',
+  MODERATION_REASONS.SPAM_COMMERCIAL
+);
+```
+
+### 4. Timeliness
+
+Prioritize moderation queue by:
+1. **High-traffic posts**: More visibility = higher priority
+2. **Reported comments**: User reports require prompt attention
+3. **Age**: Older pending comments should be reviewed first
+
+```typescript
+const pending = getPendingComments();
+
+// Sort by priority
+const prioritized = pending.sort((a, b) => {
+  // Reported comments first
+  if (a.reported && !b.reported) return -1;
+  if (!a.reported && b.reported) return 1;
+  
+  // Then by age (oldest first)
+  return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+});
+```
+
+### 5. User Communication
+
+When rejecting comments, consider notifying users:
+
+```typescript
+const rejected = await updateCommentStatus(
+  commentId,
+  'rejected',
+  'Contains personal attacks (Rule 3)'
+);
+
+if (rejected) {
+  // Send notification to user
+  await notifyUser(rejected.authorId, {
+    type: 'comment_rejected',
+    reason: rejected.moderationNotes,
+    commentId: rejected.id
+  });
+}
+```
+
+---
+
+## Automated Moderation
+
+### Spam Detection
+
+Implement automated spam detection patterns:
+
+```typescript
+function detectSpam(comment: Comment): boolean {
+  const content = comment.content.toLowerCase();
+  
+  // Check for common spam indicators
+  const spamPatterns = [
+    /buy now/i,
+    /click here/i,
+    /limited time offer/i,
+    /(http|www).*\.(pharmacy|casino|forex)/i
+  ];
+  
+  return spamPatterns.some(pattern => pattern.test(content));
+}
+
+// Auto-moderate on comment creation
+const newComment = await createComment(commentData);
+
+if (detectSpam(newComment)) {
+  await updateCommentStatus(
+    newComment.id,
+    'spam',
+    'Automated spam detection: Commercial keywords'
+  );
+}
+```
+
+### Rate Limiting
+
+Detect and moderate suspicious activity:
+
+```typescript
+async function checkRateLimit(userId: number): Promise<boolean> {
+  const recentComments = commentsStore.filter(c => 
+    c.authorId === userId &&
+    new Date(c.createdAt) > new Date(Date.now() - 60000) // Last minute
+  );
+  
+  // Flag if more than 5 comments in 1 minute
+  return recentComments.length > 5;
+}
+
+const isSpamming = await checkRateLimit(userId);
+if (isSpamming) {
+  // Auto-flag for review
+  await updateCommentStatus(
+    commentId,
+    'pending',
+    'Auto-flagged: Suspicious activity rate'
+  );
+}
+```
+
+---
+
+## Moderation API Reference Summary
+
+| Endpoint | Method | Purpose |
+|----------|--------|----------|
+| `/api/comments/{id}/moderate` | PATCH | Update comment status |
+| `/api/comments/{id}/report` | POST | Report inappropriate comment |
+| `/api/comments/{id}` | DELETE | Permanently delete comment |
+| `/api/comments/stats/general` | GET | Get moderation statistics |
+
+---
+
+## Audit Trail
+
+All moderation actions include tracking fields:
+
+<ResponseField name="moderated_by" type="number">
+  ID of the moderator who took action
+</ResponseField>
+
+<ResponseField name="moderated_at" type="string">
+  ISO 8601 timestamp of the moderation action
+</ResponseField>
+
+<ResponseField name="moderation_notes" type="string">
+  Notes explaining the moderation decision
+</ResponseField>
+
+### Example Audit Query
+
+```typescript
+// Get all comments moderated by a specific moderator
+const moderatorActions = commentsStore.filter(c => 
+  c.moderatedBy === 42 && c.moderatedAt
+);
+
+// Group by action type
+const byStatus = moderatorActions.reduce((acc, comment) => {
+  acc[comment.status] = (acc[comment.status] || 0) + 1;
+  return acc;
+}, {} as Record<string, number>);
+
+console.log('Moderation summary:', byStatus);
+// Output: { approved: 145, spam: 23, rejected: 8 }
+```
+
+---
+
+## Integration with Comment Lifecycle
+
+Moderation status affects comment visibility and behavior:
+
+```typescript
+// Only show approved comments to regular users
+function getVisibleComments(postId: number, isModeratorView: boolean): Comment[] {
+  const comments = getCommentsByPost(postId);
+  
+  if (isModeratorView) {
+    return comments; // Show all comments to moderators
+  }
+  
+  return comments.filter(c => c.status === 'approved');
+}
+```
+
+### Status-Based Styling
+
+```typescript
+function getCommentClassName(comment: Comment): string {
+  switch (comment.status) {
+    case 'pending':
+      return 'comment-pending'; // Yellow background
+    case 'approved':
+      return 'comment-approved'; // Normal display
+    case 'spam':
+      return 'comment-spam'; // Red background, strikethrough
+    case 'rejected':
+      return 'comment-rejected'; // Gray background
+  }
+}
+```

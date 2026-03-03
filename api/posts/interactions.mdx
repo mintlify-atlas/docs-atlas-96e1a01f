@@ -1,0 +1,596 @@
+---
+title: 'Post Interactions'
+description: 'Manage likes, views, keywords, and categories'
+icon: 'heart'
+---
+
+## Overview
+
+The Interactions API handles user engagement with posts including likes, view tracking, and content organization through keywords and categories.
+
+## View Tracking
+
+### Increment View Count
+
+Track a post view with optional user and IP tracking.
+
+<CodeGroup>
+```typescript Function Signature
+export async function incrementarVista(
+  postId: number,
+  userId?: number,
+  ipAddress?: string
+): Promise<boolean>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/incrementar-vista \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": 42,
+    "ipAddress": "192.168.1.1"
+  }'
+```
+
+```typescript JavaScript
+// Track anonymous view
+await incrementarVista(123);
+
+// Track authenticated user view
+await incrementarVista(123, currentUser.id);
+
+// Track with IP for duplicate prevention
+await incrementarVista(123, currentUser.id, '192.168.1.1');
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post being viewed
+</ParamField>
+
+<ParamField body="userId" type="number">
+  ID of the viewing user (optional, for logged-in users)
+</ParamField>
+
+<ParamField body="ipAddress" type="string">
+  IP address of the viewer (used for duplicate detection)
+</ParamField>
+
+### Response
+
+Returns `true` if view was counted, `false` if it failed.
+
+<Note>
+  The backend implements duplicate detection to prevent inflated view counts from the same user/IP within a time window.
+</Note>
+
+---
+
+## Like Management
+
+### Add Like
+
+Add a like to a post from a specific user.
+
+<CodeGroup>
+```typescript Function Signature
+export async function darLike(postId: number, userId: number): Promise<boolean>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/like \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": 42
+  }'
+```
+
+```typescript JavaScript
+// User likes a post
+const success = await darLike(123, currentUser.id);
+
+if (success) {
+  console.log('Post liked!');
+  // Update UI to show liked state
+}
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to like
+</ParamField>
+
+<ParamField body="userId" type="number" required>
+  ID of the user liking the post
+</ParamField>
+
+### Response
+
+Returns `true` if like was added successfully.
+
+<Info>
+  Users can only like a post once. Subsequent calls with the same userId will return success but won't increment the counter.
+</Info>
+
+---
+
+### Remove Like
+
+Remove a like from a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function quitarLike(postId: number, userId: number): Promise<boolean>
+```
+
+```bash cURL
+curl -X DELETE "https://api.yourdomain.com/posts/123/like?userId=42" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+// User unlikes a post
+const success = await quitarLike(123, currentUser.id);
+
+if (success) {
+  console.log('Like removed');
+  // Update UI to show unliked state
+}
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to unlike
+</ParamField>
+
+<ParamField query="userId" type="number" required>
+  ID of the user removing their like
+</ParamField>
+
+### Response
+
+Returns `true` if like was removed successfully.
+
+---
+
+## Keyword Management
+
+Keywords are tags that help organize and discover content. They can be managed independently or attached to posts.
+
+### Get Post Keywords
+
+Retrieve all keywords associated with a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostKeywords(postId: number): Promise<any[]>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts/123/keywords \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const keywords = await getPostKeywords(123);
+
+console.log('Post keywords:', keywords.map(k => k.keyword).join(', '));
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+### Response
+
+```json
+[
+  {
+    "id": 5,
+    "keyword": "marketing",
+    "usage_count": 42
+  },
+  {
+    "id": 12,
+    "keyword": "seo",
+    "usage_count": 38
+  }
+]
+```
+
+---
+
+### Add Existing Keywords
+
+Attach existing keywords to a post by their IDs.
+
+<CodeGroup>
+```typescript Function Signature
+export async function addKeywordsToPost(
+  postId: number,
+  keywordIds: number[]
+): Promise<boolean>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/keywords \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keywordIds": [5, 12, 18]
+  }'
+```
+
+```typescript JavaScript
+// Add multiple existing keywords
+const keywordIds = [5, 12, 18]; // IDs from keyword library
+await addKeywordsToPost(123, keywordIds);
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+<ParamField body="keywordIds" type="number[]" required>
+  Array of keyword IDs to attach
+</ParamField>
+
+---
+
+### Create and Add New Keywords
+
+Create new keywords and attach them to a post in one operation.
+
+<CodeGroup>
+```typescript Function Signature
+export async function createAndAddKeywords(
+  postId: number,
+  keywords: string[]
+): Promise<boolean>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/keywords/create \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keywords": ["artificial-intelligence", "machine-learning", "data-science"]
+  }'
+```
+
+```typescript JavaScript
+// Create and add new keywords
+const newKeywords = ['artificial-intelligence', 'machine-learning', 'data-science'];
+await createAndAddKeywords(123, newKeywords);
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+<ParamField body="keywords" type="string[]" required>
+  Array of keyword strings to create and attach
+</ParamField>
+
+<Info>
+  If a keyword already exists in the system, it will be reused instead of creating a duplicate.
+</Info>
+
+---
+
+### Remove Keywords
+
+Remove keywords from a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function removeKeywordsFromPost(
+  postId: number,
+  keywordIds?: number[]
+): Promise<boolean>
+```
+
+```bash cURL
+# Remove specific keywords
+curl -X DELETE https://api.yourdomain.com/posts/123/keywords \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keywordIds": [5, 12]
+  }'
+
+# Remove all keywords (omit keywordIds)
+curl -X DELETE https://api.yourdomain.com/posts/123/keywords \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+// Remove specific keywords
+await removeKeywordsFromPost(123, [5, 12]);
+
+// Remove all keywords
+await removeKeywordsFromPost(123);
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+<ParamField body="keywordIds" type="number[]">
+  Array of keyword IDs to remove. If omitted, removes all keywords.
+</ParamField>
+
+---
+
+### Find or Create Keyword
+
+Find an existing keyword by name or create it if it doesn't exist.
+
+<CodeGroup>
+```typescript Function Signature
+export async function findOrCreateKeyword(keyword: string): Promise<any>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/keywords/find-or-create \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keyword": "blockchain"
+  }'
+```
+
+```typescript JavaScript
+const keyword = await findOrCreateKeyword('blockchain');
+console.log(`Keyword ID: ${keyword.id}`);
+
+// Now attach it to a post
+await addKeywordsToPost(123, [keyword.id]);
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField body="keyword" type="string" required>
+  Keyword string to find or create
+</ParamField>
+
+### Response
+
+```json
+{
+  "id": 25,
+  "keyword": "blockchain",
+  "usage_count": 1,
+  "created": true
+}
+```
+
+---
+
+### Get Most Used Keywords
+
+Retrieve the most frequently used keywords across all posts.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getKeywordsMasUsadas(limit: number = 50): Promise<any[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/keywords/mas-usadas?limit=20" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const popularKeywords = await getKeywordsMasUsadas(20);
+
+// Display as tag cloud
+popularKeywords.forEach(kw => {
+  console.log(`${kw.keyword} (${kw.usage_count} posts)`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="50">
+  Number of keywords to return (max 200)
+</ParamField>
+
+### Response
+
+```json
+[
+  {
+    "id": 5,
+    "keyword": "marketing",
+    "usage_count": 127
+  },
+  {
+    "id": 8,
+    "keyword": "seo",
+    "usage_count": 94
+  }
+]
+```
+
+---
+
+## Category Management
+
+### Add Categories to Post
+
+Attach one or more categories to a post.
+
+<CodeGroup>
+```typescript Function Signature
+export async function addCategoriasToPost(
+  postId: number,
+  categoriaIds: number[]
+): Promise<boolean>
+```
+
+```bash cURL
+curl -X POST https://api.yourdomain.com/posts/123/categorias \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "categoria_ids": [3, 7, 12]
+  }'
+```
+
+```typescript JavaScript
+// Add multiple categories
+await addCategoriasToPost(123, [3, 7, 12]);
+
+// Add single category
+await addCategoriasToPost(123, [5]);
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post
+</ParamField>
+
+<ParamField body="categoria_ids" type="number[]" required>
+  Array of category IDs to attach
+</ParamField>
+
+<Note>
+  Posts can have multiple categories. For the primary category, use the `categoryId` field when creating/updating the post.
+</Note>
+
+---
+
+## Complete Example: Interactive Post
+
+Here's a complete example showing how to build an interactive post experience:
+
+```typescript
+class PostInteractionManager {
+  private postId: number;
+  private userId: number;
+  private userLiked: boolean = false;
+
+  constructor(postId: number, userId: number) {
+    this.postId = postId;
+    this.userId = userId;
+  }
+
+  // Initialize when post loads
+  async initialize() {
+    // Track the view
+    await incrementarVista(this.postId, this.userId);
+    
+    // Load post data including current like state
+    const post = await getPostById(this.postId);
+    return post;
+  }
+
+  // Toggle like state
+  async toggleLike() {
+    if (this.userLiked) {
+      const success = await quitarLike(this.postId, this.userId);
+      if (success) {
+        this.userLiked = false;
+        return { liked: false, action: 'removed' };
+      }
+    } else {
+      const success = await darLike(this.postId, this.userId);
+      if (success) {
+        this.userLiked = true;
+        return { liked: true, action: 'added' };
+      }
+    }
+    return null;
+  }
+
+  // Manage tags
+  async updateTags(tags: string[]) {
+    // Remove old keywords
+    await removeKeywordsFromPost(this.postId);
+    
+    // Add new keywords
+    await createAndAddKeywords(this.postId, tags);
+    
+    return await getPostKeywords(this.postId);
+  }
+
+  // Get related content by keywords
+  async getRelatedPosts() {
+    const keywords = await getPostKeywords(this.postId);
+    // Use keywords to find similar posts
+    // Implementation depends on your search/filter logic
+  }
+}
+
+// Usage
+const postManager = new PostInteractionManager(123, currentUser.id);
+await postManager.initialize();
+
+// User clicks like button
+const likeResult = await postManager.toggleLike();
+if (likeResult?.action === 'added') {
+  showNotification('Post liked!');
+}
+
+// Update tags
+await postManager.updateTags(['react', 'typescript', 'web-development']);
+```
+
+---
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="View Tracking">
+    - Always track views on the client-side when post loads
+    - Include userId for logged-in users to prevent duplicate counting
+    - Include ipAddress for anonymous users to reduce bot inflation
+    - Don't track views for preview/draft modes
+  </Accordion>
+  
+  <Accordion title="Like System">
+    - Check like state on page load to show correct UI
+    - Implement optimistic UI updates for better UX
+    - Handle errors gracefully (network failures)
+    - Consider debouncing rapid like/unlike actions
+  </Accordion>
+  
+  <Accordion title="Keyword Strategy">
+    - Use 3-7 keywords per post for optimal discoverability
+    - Choose specific keywords over broad ones ("react-hooks" vs "javascript")
+    - Review most-used keywords monthly to identify trending topics
+    - Implement keyword autocomplete using `getKeywordsMasUsadas()`
+  </Accordion>
+  
+  <Accordion title="Category Usage">
+    - Assign 1-3 categories per post
+    - Use `categoryId` for the primary category
+    - Use `addCategoriasToPost()` for additional categories
+    - Keep category structure shallow (2-3 levels max)
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,728 @@
+---
+title: 'Service Layer'
+description: 'API integration, service architecture, and available backend services'
+icon: 'server'
+---
+
+## Overview
+
+The service layer provides a clean abstraction for all backend communication. Each service module handles a specific domain (posts, users, auth, etc.) and supports **dual-mode operation**: mock data for development and real API for production.
+
+<Note>
+  All services are located in `/src/services/` and follow a consistent pattern for easy maintenance.
+</Note>
+
+## Service Architecture
+
+### Core Principles
+
+<CardGroup cols={2}>
+  <Card title="Mock/Real API Toggle" icon="toggle-on">
+    Switch between mock data and real backend via configuration
+  </Card>
+  <Card title="Type Safety" icon="shield-check">
+    Full TypeScript coverage with interface definitions
+  </Card>
+  <Card title="Error Handling" icon="exclamation-triangle">
+    Consistent error handling with fallback values
+  </Card>
+  <Card title="Centralized Config" icon="cog">
+    Single source of truth for API endpoints
+  </Card>
+</CardGroup>
+
+### API Configuration
+
+All services use the centralized API configuration:
+
+```typescript src/config/api.ts
+export const API_CONFIG = {
+  // Toggle between mock and real API
+  USE_REAL_API: false, // Set to true for production
+  
+  // Backend base URL
+  BASE_URL: 'http://localhost:3000/api/v1',
+  
+  // All endpoints
+  ENDPOINTS: {
+    LOGIN: '/auths/sign-in',
+    POSTS: '/posts',
+    USERS: '/users',
+    // ... 100+ endpoints
+  },
+  
+  TIMEOUT: 30000,
+  RETRY: {
+    MAX_RETRIES: 3,
+    RETRY_DELAY: 1000
+  }
+};
+```
+
+<Tabs>
+  <Tab title="Development Mode">
+    ```typescript
+    // USE_REAL_API = false
+    const posts = await getAllPosts();
+    // Returns mock data instantly
+    ```
+  </Tab>
+  <Tab title="Production Mode">
+    ```typescript
+    // USE_REAL_API = true
+    const posts = await getAllPosts();
+    // Fetches from http://localhost:3000/api/v1/posts
+    ```
+  </Tab>
+</Tabs>
+
+## Available Services
+
+### 1. Auth Service
+
+**Module:** `src/services/authService.ts`  
+**Functions:** 8  
+**Purpose:** User authentication and session management
+
+<AccordionGroup>
+  <Accordion title="Core Functions">
+    ```typescript
+    import { 
+      login, 
+      register, 
+      logout, 
+      validateToken,
+      forgotPassword,
+      resetPassword 
+    } from '@/services/authService';
+    
+    // Login
+    const { user, token } = await login({
+      email: 'user@example.com',
+      password: 'password123'
+    });
+    
+    // Register with auto-transformation
+    const newUser = await register({
+      firstName: 'John',  // Transforms to first_name
+      lastName: 'Doe',    // Transforms to last_name
+      email: 'john@example.com',
+      password: 'secure123'
+    });
+    
+    // Validate token (works with mock and JWT)
+    const user = validateToken(token);
+    
+    // Logout
+    await logout();
+    ```
+  </Accordion>
+  
+  <Accordion title="Password Recovery">
+    ```typescript
+    // Request password reset
+    await forgotPassword({ email: 'user@example.com' });
+    
+    // Reset with token
+    await resetPassword({
+      token: 'reset-token',
+      newPassword: 'newSecure123'
+    });
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The auth service automatically transforms camelCase to snake_case for backend compatibility.
+</Note>
+
+### 2. Posts Service
+
+**Module:** `src/services/postsService.ts`  
+**Functions:** 27 (23 new advanced functions)  
+**Purpose:** Complete posts management and analytics
+
+<Tabs>
+  <Tab title="Basic CRUD">
+    ```typescript
+    import { 
+      getAllPosts, 
+      updatePostStatus, 
+      deletePost,
+      bulkAction 
+    } from '@/services/postsService';
+    
+    // Get all posts
+    const posts = await getAllPosts();
+    
+    // Update status
+    await updatePostStatus('123', 'published');
+    
+    // Delete post
+    await deletePost('123');
+    
+    // Bulk actions
+    await bulkAction({
+      ids: ['1', '2', '3'],
+      action: 'publish'
+    });
+    ```
+  </Tab>
+  
+  <Tab title="Advanced Queries">
+    ```typescript
+    import {
+      getPostsPopulares,
+      getPostsTrending,
+      getPostsConEngagement,
+      getPostsSinComentarios,
+      getBorradoresAntiguos
+    } from '@/services/postsService';
+    
+    // Top 10 popular posts
+    const popular = await getPostsPopulares(10);
+    
+    // Trending posts
+    const trending = await getPostsTrending(5);
+    
+    // High engagement posts
+    const engaging = await getPostsConEngagement(10);
+    
+    // Posts without comments
+    const noComments = await getPostsSinComentarios();
+    
+    // Old drafts
+    const oldDrafts = await getBorradoresAntiguos();
+    ```
+  </Tab>
+  
+  <Tab title="Statistics">
+    ```typescript
+    import {
+      getDashboardOverview,
+      getEstadisticasPorMes,
+      getMejorRendimientoPorAutor
+    } from '@/services/postsService';
+    
+    // Dashboard stats
+    const stats = await getDashboardOverview();
+    // {
+    //   total: 150,
+    //   published: 100,
+    //   drafts: 30,
+    //   pending: 20,
+    //   totalViews: 50000,
+    //   avgEngagement: 12.5
+    // }
+    
+    // Monthly statistics
+    const monthly = await getEstadisticasPorMes(6);
+    
+    // Author performance
+    const authorStats = await getMejorRendimientoPorAutor(5, 10);
+    ```
+  </Tab>
+  
+  <Tab title="Interactions">
+    ```typescript
+    import {
+      incrementarVista,
+      darLike,
+      quitarLike
+    } from '@/services/postsService';
+    
+    // Track view (with optional user and IP)
+    await incrementarVista(postId, userId, '192.168.1.1');
+    
+    // Like post
+    await darLike(postId, userId);
+    
+    // Unlike post
+    await quitarLike(postId, userId);
+    ```
+  </Tab>
+  
+  <Tab title="Keywords & Categories">
+    ```typescript
+    import {
+      addKeywordsToPost,
+      createAndAddKeywords,
+      getPostKeywords,
+      removeKeywordsFromPost,
+      getKeywordsMasUsadas,
+      addCategoriasToPost
+    } from '@/services/postsService';
+    
+    // Add existing keywords
+    await addKeywordsToPost(postId, [1, 2, 3]);
+    
+    // Create new keywords and add
+    await createAndAddKeywords(postId, [
+      { keyword: 'SEO' },
+      { keyword: 'Marketing' }
+    ]);
+    
+    // Get post keywords
+    const keywords = await getPostKeywords(postId);
+    
+    // Remove keywords
+    await removeKeywordsFromPost(postId, [1, 2]);
+    
+    // Most used keywords
+    const topKeywords = await getKeywordsMasUsadas(20);
+    
+    // Add categories
+    await addCategoriasToPost(postId, [1, 2, 3]);
+    ```
+  </Tab>
+</Tabs>
+
+### 3. Users Service
+
+**Module:** `src/services/usersService.ts`  
+**Functions:** 4  
+**Purpose:** User management with role mapping
+
+```typescript
+import {
+  getAllUsers,
+  changeUserRole,
+  updateUserStatus,
+  deleteUser
+} from '@/services/usersService';
+
+// List all users
+const users = await getAllUsers();
+
+// Change user role (auto-maps to role ID)
+await changeUserRole(userId, 'editor');
+// Maps: creador→1, administrador→2, editor→3, 
+//       escritor→4, autor→5, comentador→6
+
+// Update status
+await updateUserStatus(userId, 'inactive');
+
+// Delete user
+await deleteUser(userId);
+```
+
+### 4. Comments Service
+
+**Module:** `src/services/commentsService.ts`  
+**Functions:** 12 (4 new advanced)  
+**Purpose:** Comment system with moderation and analytics
+
+<CodeGroup>
+  ```typescript Basic Operations
+  import {
+    getAllComments,
+    createComment,
+    updateCommentStatus,
+    deleteComment,
+    getCommentsByPost
+  } from '@/services/commentsService';
+  
+  // List comments
+  const comments = await getAllComments();
+  
+  // Create comment
+  await createComment({
+    postId: '123',
+    userId: 5,
+    content: 'Great post!',
+    parentId: null // or parent comment ID for replies
+  });
+  
+  // Moderate comment
+  await updateCommentStatus(commentId, 'approved');
+  
+  // Get post comments
+  const postComments = await getCommentsByPost(postId);
+  ```
+  
+  ```typescript Analytics
+  import {
+    getCommentsStats,
+    getTopCommentedPosts,
+    getMostActiveCommenters,
+    getCommentReplies
+  } from '@/services/commentsService';
+  
+  // General stats
+  const stats = await getCommentsStats();
+  // { total: 500, approved: 450, pending: 30, spam: 20 }
+  
+  // Top commented posts
+  const topPosts = await getTopCommentedPosts(10);
+  
+  // Most active commenters
+  const activeUsers = await getMostActiveCommenters(10);
+  
+  // Comment replies
+  const replies = await getCommentReplies(commentId);
+  ```
+</CodeGroup>
+
+### 5. Categories Service
+
+**Module:** `src/services/categoriesService.ts`  
+**Functions:** 10 (4 new advanced)  
+**Purpose:** Category management with hierarchical structure
+
+```typescript
+import {
+  getAllCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  getCategoriesStats,
+  getCategoriesEngagement,
+  getCategoriesMejorRendimiento,
+  getCategoriesJerarquicas
+} from '@/services/categoriesService';
+
+// CRUD operations
+const categories = await getAllCategories();
+await createCategory({ nombre: 'Technology', descripcion: 'Tech posts' });
+await updateCategory(1, { nombre: 'Tech & Innovation' });
+await deleteCategory(1);
+
+// Analytics
+const stats = await getCategoriesStats();
+const engagement = await getCategoriesEngagement();
+const topPerforming = await getCategoriesMejorRendimiento();
+const hierarchy = await getCategoriesJerarquicas();
+```
+
+### 6. Estados Service (Post States)
+
+**Module:** `src/services/estadosService.ts`  
+**Functions:** 7 (all new)  
+**Purpose:** Post status management
+
+```typescript
+import {
+  getAllEstados,
+  getEstadoById,
+  createEstado,
+  updateEstado,
+  deleteEstado,
+  getEstadosStats,
+  getPostsByEstado
+} from '@/services/estadosService';
+
+// List all states
+const estados = await getAllEstados();
+
+// Create custom state
+await createEstado({
+  nombre: 'En Revisión',
+  descripcion: 'Post being reviewed'
+});
+
+// Get statistics
+const stats = await getEstadosStats();
+// { total: 100, porEstado: { 'Borrador': 25, 'Publicado': 50 } }
+
+// Get posts by state
+const publishedPosts = await getPostsByEstado('Publicado');
+```
+
+### 7. RBAC Service (Roles & Permissions)
+
+**Module:** `src/services/rbacService.ts`  
+**Functions:** 17 (all new)  
+**Purpose:** Complete role-based access control
+
+<Tabs>
+  <Tab title="Roles">
+    ```typescript
+    import {
+      getAllRoles,
+      createRol,
+      deleteRol,
+      deleteRoles
+    } from '@/services/rbacService';
+    
+    // List roles
+    const roles = await getAllRoles();
+    
+    // Create role
+    await createRol({
+      nombre: 'Moderator',
+      descripcion: 'Can moderate content'
+    });
+    
+    // Delete role
+    await deleteRol(roleId);
+    
+    // Delete multiple roles
+    await deleteRoles([1, 2, 3]);
+    ```
+  </Tab>
+  
+  <Tab title="Permissions">
+    ```typescript
+    import {
+      getAllPermisos,
+      createPermiso,
+      deletePermiso,
+      deletePermisos
+    } from '@/services/rbacService';
+    
+    // List permissions
+    const permisos = await getAllPermisos();
+    
+    // Create permission
+    await createPermiso({
+      nombre: 'moderar_comentarios',
+      descripcion: 'Can moderate comments'
+    });
+    
+    // Delete permission
+    await deletePermiso(permisoId);
+    ```
+  </Tab>
+  
+  <Tab title="Assignments">
+    ```typescript
+    import {
+      getPermisosByRole,
+      assignPermisoToRole,
+      revokePermisoFromRole,
+      revokeManyPermisosFromRole,
+      roleHasPermiso,
+      getPermisosDeRol
+    } from '@/services/rbacService';
+    
+    // Assign permission to role
+    await assignPermisoToRole(editorRolId, moderatePermisoId);
+    
+    // Check permission
+    const canModerate = await roleHasPermiso(3, 'moderar_comentarios');
+    
+    // Get all permissions for role
+    const permisos = await getPermisosDeRol(editorRolId);
+    
+    // Revoke permission
+    await revokePermisoFromRole(roleId, permisoId);
+    
+    // Revoke multiple
+    await revokeManyPermisosFromRole(roleId, [1, 2, 3]);
+    ```
+  </Tab>
+</Tabs>
+
+### 8. User Activities Service
+
+**Module:** `src/services/userActivitiesService.ts`  
+**Functions:** 20 (all new)  
+**Purpose:** Track and query user actions
+
+<CodeGroup>
+  ```typescript Logging Activities
+  import {
+    logPostCreated,
+    logPostPublished,
+    logCommentAdded,
+    logProfileUpdated,
+    logUserFollowed,
+    logLikeGiven
+  } from '@/services/userActivitiesService';
+  
+  // Log post creation
+  await logPostCreated(userId, postId, 'My New Post');
+  
+  // Log publish
+  await logPostPublished(userId, postId, 'My New Post');
+  
+  // Log comment
+  await logCommentAdded(userId, postId, commentId, 'Great post!');
+  
+  // Log profile update
+  await logProfileUpdated(userId, { bio: true, avatar: true });
+  
+  // Log follow
+  await logUserFollowed(userId, targetUserId, 'johndoe');
+  
+  // Log like
+  await logLikeGiven(userId, 'post', postId);
+  ```
+  
+  ```typescript Querying Activities
+  import {
+    getActivitiesByUser,
+    getRecentActivities,
+    getActivitiesByType,
+    getActivitiesByDateRange
+  } from '@/services/userActivitiesService';
+  
+  // User activities with filters
+  const activities = await getActivitiesByUser(userId, {
+    type: 'post_created',
+    limit: 20,
+    page: 1
+  });
+  
+  // Recent activities (last 10)
+  const recent = await getRecentActivities(userId);
+  
+  // By type
+  const posts = await getActivitiesByType('post_created', 50);
+  
+  // By date range
+  const rangeActivities = await getActivitiesByDateRange(
+    '2024-01-01',
+    '2024-03-01',
+    userId
+  );
+  ```
+</CodeGroup>
+
+**Activity Types:**
+- `post_created` - Post created
+- `post_published` - Post published
+- `comment_added` - Comment added
+- `profile_updated` - Profile updated
+- `follow` - User followed
+- `like_given` - Like given
+
+## Service Pattern Example
+
+Every service follows this consistent pattern:
+
+```typescript
+import { useRealApi, API_CONFIG } from '../config/api';
+import { apiClient } from '../lib/apiClient';
+import { mockData } from '../data/mockData';
+
+export async function getResource(): Promise<Resource[]> {
+  // Mock mode
+  if (!useRealApi()) {
+    return mockData;
+  }
+  
+  // Real API mode
+  try {
+    const response = await apiClient.get(API_CONFIG.ENDPOINTS.RESOURCE);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching resource:', error);
+    return []; // Fallback
+  }
+}
+```
+
+## Common Use Cases
+
+<AccordionGroup>
+  <Accordion title="Dashboard Analytics">
+    ```typescript
+    // Combine multiple services for dashboard
+    import { getDashboardOverview } from '@/services/postsService';
+    import { getCommentsStats } from '@/services/commentsService';
+    import { getCategoriesStats } from '@/services/categoriesService';
+    import { getEstadosStats } from '@/services/estadosService';
+    
+    async function loadDashboard() {
+      const [posts, comments, categories, states] = await Promise.all([
+        getDashboardOverview(),
+        getCommentsStats(),
+        getCategoriesStats(),
+        getEstadosStats()
+      ]);
+      
+      return { posts, comments, categories, states };
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="Single Post Page">
+    ```typescript
+    // Load post with all related data
+    import { incrementarVista, getPostKeywords } from '@/services/postsService';
+    import { getCommentsByPost } from '@/services/commentsService';
+    
+    async function loadPost(postId: string, userId?: number) {
+      // Track view
+      await incrementarVista(postId, userId);
+      
+      // Load data in parallel
+      const [keywords, comments] = await Promise.all([
+        getPostKeywords(postId),
+        getCommentsByPost(postId)
+      ]);
+      
+      return { keywords, comments };
+    }
+    ```
+  </Accordion>
+  
+  <Accordion title="User Activity Timeline">
+    ```typescript
+    // Display user activity feed
+    import { getActivitiesByUser } from '@/services/userActivitiesService';
+    
+    async function loadUserTimeline(userId: number, page = 1) {
+      const activities = await getActivitiesByUser(userId, {
+        limit: 20,
+        page
+      });
+      
+      return activities;
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+## Error Handling
+
+All services include error handling:
+
+```typescript
+try {
+  const posts = await getAllPosts();
+} catch (error) {
+  // Services return empty arrays/null on error
+  // Check error in console
+  console.error('Failed to load posts:', error);
+}
+```
+
+<Warning>
+  Services fail gracefully and return fallback values (empty arrays, null) rather than throwing errors in production.
+</Warning>
+
+## Summary
+
+<CardGroup cols={2}>
+  <Card title="105+ Functions" icon="functions">
+    Comprehensive coverage of all backend features
+  </Card>
+  <Card title="8 Service Modules" icon="layer-group">
+    Auth, Posts, Users, Comments, Categories, Estados, RBAC, Activities
+  </Card>
+  <Card title="Type Safe" icon="shield-check">
+    Full TypeScript interfaces for all functions
+  </Card>
+  <Card title="Mock & Real API" icon="exchange">
+    Seamless switching via configuration
+  </Card>
+</CardGroup>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Architecture" icon="building" href="/development/architecture">
+    Learn about the overall project structure
+  </Card>
+  <Card title="Components" icon="cube" href="/development/components">
+    Explore React and Astro components
+  </Card>
+  <Card title="State Management" icon="database" href="/development/state-management">
+    Understand Zustand stores
+  </Card>
+  <Card title="API Configuration" icon="cog" href="/api-reference">
+    View the complete API endpoints
+  </Card>
+</CardGroup>

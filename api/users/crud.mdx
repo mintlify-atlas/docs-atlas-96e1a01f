@@ -1,0 +1,515 @@
+---
+title: 'User CRUD Operations'
+description: 'List, update, delete users and manage roles in the Blog Marketing Platform'
+icon: 'pen-to-square'
+---
+
+## List All Users
+
+Retrieve a list of all users in the system.
+
+```http
+GET /api/v1/users
+```
+
+### Response
+
+<ResponseField name="users" type="array">
+  Array of User objects. See [User Object](/api/users/overview#user-object) for full structure.
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.example.com/api/v1/users" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const response = await apiClient.get('/users');
+const users = response.map(transformUserFromBackend);
+```
+
+```python Python
+import requests
+
+headers = {"Authorization": "Bearer YOUR_ACCESS_TOKEN"}
+response = requests.get(
+    "https://api.example.com/api/v1/users",
+    headers=headers
+)
+users = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "username": "admin_master",
+    "email": "admin@marketingblog.com",
+    "firstName": "Juan",
+    "lastName": "Pérez",
+    "role": "administrador",
+    "avatar": "https://ui-avatars.com/api/?name=Juan+Pérez",
+    "status": "active",
+    "lastLogin": "2024-01-15T10:30:00Z",
+    "createdAt": "2023-06-01T00:00:00Z",
+    "permissions": ["admin_completo", "asignar_roles"],
+    "stats": {
+      "postsCreated": 45,
+      "commentsApproved": 234,
+      "usersManaged": 12
+    }
+  },
+  {
+    "id": 2,
+    "username": "editor_pro",
+    "email": "editor@marketingblog.com",
+    "firstName": "María",
+    "lastName": "González",
+    "role": "editor",
+    "avatar": "https://ui-avatars.com/api/?name=María+González",
+    "status": "active",
+    "lastLogin": "2024-01-15T09:15:00Z",
+    "createdAt": "2023-08-15T00:00:00Z",
+    "permissions": ["crear_post", "editar_post_cualquiera"],
+    "stats": {
+      "postsEdited": 128,
+      "postsPublished": 89,
+      "commentsModerated": 456
+    }
+  }
+]
+```
+
+---
+
+## Get User by ID
+
+Retrieve a specific user by their ID.
+
+```http
+GET /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.example.com/api/v1/users/1" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const userId = 1;
+const user = await apiClient.get(`/users/${userId}`);
+const transformedUser = transformUserFromBackend(user);
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "id": 1,
+  "username": "admin_master",
+  "email": "admin@marketingblog.com",
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "role": "administrador",
+  "avatar": "https://ui-avatars.com/api/?name=Juan+Pérez",
+  "status": "active",
+  "lastLogin": "2024-01-15T10:30:00Z",
+  "createdAt": "2023-06-01T00:00:00Z",
+  "stats": {
+    "postsCreated": 45,
+    "totalViews": 125430
+  }
+}
+```
+
+---
+
+## Change User Role
+
+Update a user's role in the system. Requires admin privileges.
+
+```http
+PATCH /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="id" type="number" required>
+  User ID (required by backend UpdateUserDto)
+</ParamField>
+
+<ParamField body="rolId" type="number" required>
+  The role ID to assign to the user. Available role IDs:
+  - `1` - administrador
+  - `2` - editor
+  - `3` - autor
+  - `4` - comentador
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH "https://api.example.com/api/v1/users/3" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": 3,
+    "rolId": 2
+  }'
+```
+
+```javascript JavaScript
+const userId = 3;
+const newRole = 'editor';
+
+// Map role names to IDs
+const roleIdMap = {
+  'administrador': 1,
+  'editor': 2,
+  'autor': 3,
+  'comentador': 4
+};
+
+const payload = {
+  id: userId,
+  rolId: roleIdMap[newRole]
+};
+
+const user = await apiClient.patch(
+  `/users/${userId}`,
+  payload
+);
+```
+
+```python Python
+import requests
+
+user_id = 3
+role_id = 2  # editor
+
+payload = {
+    "id": user_id,
+    "rolId": role_id
+}
+
+response = requests.patch(
+    f"https://api.example.com/api/v1/users/{user_id}",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+    json=payload
+)
+updated_user = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "id": 3,
+  "username": "writer_seo",
+  "email": "writer@marketingblog.com",
+  "firstName": "Carlos",
+  "lastName": "Martínez",
+  "role": "editor",
+  "avatar": "https://ui-avatars.com/api/?name=Carlos+Martínez",
+  "status": "active",
+  "lastLogin": "2024-01-15T08:45:00Z",
+  "createdAt": "2023-09-20T00:00:00Z"
+}
+```
+
+<Note>
+  Changing a user's role will immediately update their permissions. Frontend roles like `creador` and `escritor` are automatically mapped to `autor` (ID: 3).
+</Note>
+
+---
+
+## Update User Status
+
+Update a user's account status (active, inactive, or suspended).
+
+```http
+PATCH /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="id" type="number" required>
+  User ID (required by backend UpdateUserDto)
+</ParamField>
+
+<ParamField body="status" type="string" required>
+  The new status for the user. One of:
+  - `active` - User can access the platform
+  - `inactive` - User account is deactivated
+  - `suspended` - User account is suspended
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH "https://api.example.com/api/v1/users/5" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id": 5,
+    "status": "suspended"
+  }'
+```
+
+```javascript JavaScript
+const userId = 5;
+const newStatus = 'suspended';
+
+const user = await apiClient.patch(
+  `/users/${userId}`,
+  {
+    id: userId,
+    status: newStatus
+  }
+);
+```
+
+```python Python
+import requests
+
+user_id = 5
+new_status = "suspended"
+
+payload = {
+    "id": user_id,
+    "status": new_status
+}
+
+response = requests.patch(
+    f"https://api.example.com/api/v1/users/{user_id}",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+    json=payload
+)
+updated_user = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "id": 5,
+  "username": "commenter_active",
+  "email": "commenter@marketingblog.com",
+  "firstName": "Laura",
+  "lastName": "García",
+  "role": "comentador",
+  "status": "suspended",
+  "lastLogin": "2024-01-15T12:00:00Z",
+  "createdAt": "2023-12-01T00:00:00Z"
+}
+```
+
+<Warning>
+  Suspending a user will immediately revoke their access to the platform. They will be logged out and unable to sign in until their status is changed back to `active`.
+</Warning>
+
+---
+
+## Delete User
+
+Permanently delete a user from the system. This action cannot be undone.
+
+```http
+DELETE /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user to delete
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE "https://api.example.com/api/v1/users/5" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const userId = 5;
+const success = await apiClient.delete(`/users/${userId}`);
+
+if (success) {
+  console.log('User deleted successfully');
+}
+```
+
+```python Python
+import requests
+
+user_id = 5
+
+response = requests.delete(
+    f"https://api.example.com/api/v1/users/{user_id}",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"}
+)
+
+if response.status_code == 204:
+    print("User deleted successfully")
+```
+</CodeGroup>
+
+### Response
+
+Returns `204 No Content` on success.
+
+<Warning>
+  **This operation is permanent and cannot be undone.** All user data, including posts, comments, and activity history, may be affected. Consider implementing a soft delete by setting status to `inactive` instead.
+</Warning>
+
+---
+
+## Get Available Roles
+
+Retrieve all available roles in the system with their IDs and permissions.
+
+```http
+GET /api/v1/rbac/roles
+```
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.example.com/api/v1/rbac/roles" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const roles = await apiClient.get('/rbac/roles');
+console.log('Available roles:', roles);
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "administrador",
+    "descripcion": "Full system access",
+    "permisos": [
+      "admin_completo",
+      "asignar_roles",
+      "crear_post",
+      "editar_post_cualquiera"
+    ]
+  },
+  {
+    "id": 2,
+    "nombre": "editor",
+    "descripcion": "Can publish and moderate content",
+    "permisos": [
+      "crear_post",
+      "editar_post_cualquiera",
+      "publicar_post"
+    ]
+  },
+  {
+    "id": 3,
+    "nombre": "autor",
+    "descripcion": "Can create and edit own posts",
+    "permisos": [
+      "crear_post",
+      "editar_post_propio"
+    ]
+  },
+  {
+    "id": 4,
+    "nombre": "comentador",
+    "descripcion": "Can only comment and react",
+    "permisos": [
+      "comentar",
+      "reaccionar"
+    ]
+  }
+]
+```
+
+<Note>
+  Use this endpoint to verify the correct role ID mapping before changing user roles.
+</Note>
+
+## Error Responses
+
+### 400 Bad Request
+
+```json
+{
+  "statusCode": 400,
+  "message": "Invalid role ID",
+  "error": "Bad Request"
+}
+```
+
+### 403 Forbidden
+
+```json
+{
+  "statusCode": 403,
+  "message": "Insufficient permissions to manage users",
+  "error": "Forbidden"
+}
+```
+
+### 404 Not Found
+
+```json
+{
+  "statusCode": 404,
+  "message": "User not found",
+  "error": "Not Found"
+}
+```
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Users Overview" icon="info-circle" href="/api/users/overview">
+    Learn about the User object structure and authentication
+  </Card>
+  
+  <Card title="User Profiles" icon="user-circle" href="/api/users/profiles">
+    Manage detailed user profiles and preferences
+  </Card>
+</CardGroup>

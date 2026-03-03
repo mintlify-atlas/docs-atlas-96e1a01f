@@ -1,0 +1,734 @@
+---
+title: 'Category Management'
+description: 'Complete CRUD operations, statistics, and engagement metrics for categories'
+icon: 'sliders'
+---
+
+## Create Category
+
+Create a new category with custom properties.
+
+```http
+POST /categorias
+```
+
+### Request Body
+
+<ParamField body="nombre" type="string" required>
+  Category display name
+</ParamField>
+
+<ParamField body="descripcion" type="string" required>
+  Detailed description of the category
+</ParamField>
+
+<ParamField body="color" type="string">
+  Hex color code (defaults to `#3B82F6` if not provided)
+</ParamField>
+
+<ParamField body="icono" type="string">
+  Icon identifier for visual representation
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  Active status (defaults to `true`)
+</ParamField>
+
+<ParamField body="parent_id" type="number | null">
+  Parent category ID for hierarchical organization
+</ParamField>
+
+<ParamField body="display_order" type="number">
+  Sort order for category display
+</ParamField>
+
+<Note>
+The `slug` field is automatically generated from the `nombre` field by converting to lowercase and replacing spaces with hyphens.
+</Note>
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    nombre: 'Email Marketing',
+    descripcion: 'Estrategias de email marketing y automatización',
+    color: '#8B5CF6',
+    icono: 'Mail',
+    is_active: true,
+    parent_id: null,
+    display_order: 5
+  })
+});
+
+const newCategory = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.post(
+  'https://api.example.com/categorias',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'},
+  json={
+    'nombre': 'Email Marketing',
+    'descripcion': 'Estrategias de email marketing y automatización',
+    'color': '#8B5CF6',
+    'icono': 'Mail',
+    'is_active': True,
+    'parent_id': None,
+    'display_order': 5
+  }
+)
+
+category = response.json()
+```
+
+```bash cURL
+curl -X POST 'https://api.example.com/categorias' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer YOUR_TOKEN' \
+  -d '{
+    "nombre": "Email Marketing",
+    "descripcion": "Estrategias de email marketing",
+    "color": "#8B5CF6",
+    "icono": "Mail",
+    "is_active": true
+  }'
+```
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "id": 9,
+  "nombre": "Email Marketing",
+  "slug": "email-marketing",
+  "descripcion": "Estrategias de email marketing y automatización",
+  "color": "#8B5CF6",
+  "icono": "Mail",
+  "posts_count": 0,
+  "is_active": true,
+  "created_by": 1,
+  "parent_id": null,
+  "display_order": 5,
+  "created_at": "2024-03-15T10:30:00Z",
+  "updated_at": "2024-03-15T10:30:00Z"
+}
+```
+
+## Update Category
+
+Update an existing category's properties.
+
+```http
+PATCH /categorias/:id
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the category to update
+</ParamField>
+
+### Request Body
+
+All fields are optional. Only include fields you want to update:
+
+<ParamField body="nombre" type="string">
+  Updated category name (slug will be regenerated)
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Updated description
+</ParamField>
+
+<ParamField body="color" type="string">
+  Updated hex color code
+</ParamField>
+
+<ParamField body="icono" type="string">
+  Updated icon identifier
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  Updated active status
+</ParamField>
+
+<ParamField body="parent_id" type="number | null">
+  Updated parent category ID
+</ParamField>
+
+<ParamField body="display_order" type="number">
+  Updated display order
+</ParamField>
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/9', {
+  method: 'PATCH',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    descripcion: 'Advanced email marketing strategies and automation',
+    color: '#7C3AED'
+  })
+});
+
+const updatedCategory = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.patch(
+  'https://api.example.com/categorias/9',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'},
+  json={
+    'descripcion': 'Advanced email marketing strategies',
+    'color': '#7C3AED'
+  }
+)
+
+category = response.json()
+```
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "id": 9,
+  "nombre": "Email Marketing",
+  "slug": "email-marketing",
+  "descripcion": "Advanced email marketing strategies and automation",
+  "color": "#7C3AED",
+  "icono": "Mail",
+  "posts_count": 0,
+  "is_active": true,
+  "created_by": 1,
+  "parent_id": null,
+  "display_order": 5,
+  "created_at": "2024-03-15T10:30:00Z",
+  "updated_at": "2024-03-15T11:45:00Z"
+}
+```
+
+## Delete Category
+
+Delete a category by ID.
+
+```http
+DELETE /categorias/:id
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the category to delete
+</ParamField>
+
+<Warning>
+**Delete Protection**: Categories with associated posts (`posts_count > 0`) cannot be deleted. You must first reassign or delete all posts in the category.
+</Warning>
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/9', {
+  method: 'DELETE',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+});
+
+if (response.ok) {
+  console.log('Category deleted successfully');
+}
+```
+
+```python Python
+import requests
+
+response = requests.delete(
+  'https://api.example.com/categorias/9',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'}
+)
+
+if response.status_code == 200:
+    print('Category deleted successfully')
+```
+
+```bash cURL
+curl -X DELETE 'https://api.example.com/categorias/9' \
+  -H 'Authorization: Bearer YOUR_TOKEN'
+```
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "message": "Category deleted successfully"
+}
+```
+
+### Error Response
+
+```json
+{
+  "success": false,
+  "error": "Cannot delete category with existing posts",
+  "posts_count": 15
+}
+```
+
+## Toggle Category Status
+
+Toggle a category's active status between active and inactive.
+
+```http
+PATCH /categorias/:id/toggle
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the category
+</ParamField>
+
+<Note>
+This is a convenience endpoint that toggles the `is_active` field. You can also use the standard update endpoint with `{"is_active": true/false}`.
+</Note>
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/5/toggle', {
+  method: 'PATCH',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+});
+
+const result = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.patch(
+  'https://api.example.com/categorias/5/toggle',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'}
+)
+
+result = response.json()
+```
+</CodeGroup>
+
+### Response
+
+```json
+{
+  "success": true,
+  "is_active": false,
+  "message": "Category status toggled successfully"
+}
+```
+
+## Get Categories Statistics
+
+Retrieve general statistics about all categories.
+
+```http
+GET /categorias/stats/general
+```
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/stats/general', {
+  method: 'GET',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+});
+
+const stats = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+  'https://api.example.com/categorias/stats/general',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'}
+)
+
+stats = response.json()
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="total" type="number">
+  Total number of categories
+</ResponseField>
+
+<ResponseField name="active" type="number">
+  Number of active categories
+</ResponseField>
+
+<ResponseField name="inactive" type="number">
+  Number of inactive categories
+</ResponseField>
+
+<ResponseField name="totalPosts" type="number">
+  Total posts across all categories
+</ResponseField>
+
+```json
+{
+  "total": 8,
+  "active": 7,
+  "inactive": 1,
+  "totalPosts": 123
+}
+```
+
+## Get Category Engagement
+
+Retrieve engagement metrics for categories.
+
+```http
+GET /categorias/stats/engagement
+```
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/stats/engagement', {
+  method: 'GET',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+});
+
+const engagement = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+  'https://api.example.com/categorias/stats/engagement',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'}
+)
+
+engagement = response.json()
+```
+</CodeGroup>
+
+### Response
+
+Returns an array of engagement metrics per category:
+
+```json
+[
+  {
+    "category_id": 1,
+    "category_name": "SEO",
+    "posts_count": 24,
+    "total_views": 15420,
+    "total_likes": 892,
+    "total_comments": 456,
+    "total_shares": 234,
+    "avg_views_per_post": 642.5,
+    "engagement_rate": 10.3
+  },
+  {
+    "category_id": 2,
+    "category_name": "Social Media",
+    "posts_count": 21,
+    "total_views": 12890,
+    "total_likes": 1024,
+    "total_comments": 567,
+    "total_shares": 345,
+    "avg_views_per_post": 613.8,
+    "engagement_rate": 15.0
+  }
+]
+```
+
+<ResponseField name="category_id" type="number">
+  Category unique identifier
+</ResponseField>
+
+<ResponseField name="category_name" type="string">
+  Category display name
+</ResponseField>
+
+<ResponseField name="posts_count" type="number">
+  Number of posts in the category
+</ResponseField>
+
+<ResponseField name="total_views" type="number">
+  Cumulative views across all posts
+</ResponseField>
+
+<ResponseField name="total_likes" type="number">
+  Cumulative likes across all posts
+</ResponseField>
+
+<ResponseField name="total_comments" type="number">
+  Cumulative comments across all posts
+</ResponseField>
+
+<ResponseField name="total_shares" type="number">
+  Cumulative shares across all posts
+</ResponseField>
+
+<ResponseField name="avg_views_per_post" type="number">
+  Average views per post in the category
+</ResponseField>
+
+<ResponseField name="engagement_rate" type="number">
+  Percentage engagement rate (likes + comments + shares / views * 100)
+</ResponseField>
+
+## Get Best Performing Categories
+
+Retrieve top-performing categories sorted by engagement metrics.
+
+```http
+GET /categorias/stats/mejor-rendimiento
+```
+
+### Request Example
+
+<CodeGroup>
+```javascript JavaScript
+const response = await fetch('https://api.example.com/categorias/stats/mejor-rendimiento', {
+  method: 'GET',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+});
+
+const topCategories = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+  'https://api.example.com/categorias/stats/mejor-rendimiento',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'}
+)
+
+top_categories = response.json()
+```
+</CodeGroup>
+
+### Response
+
+Returns up to 10 best-performing categories sorted by posts count and engagement:
+
+```json
+[
+  {
+    "id": 1,
+    "nombre": "SEO",
+    "slug": "seo",
+    "posts_count": 24,
+    "total_views": 15420,
+    "total_engagement": 1582,
+    "engagement_rate": 10.3,
+    "color": "#10B981"
+  },
+  {
+    "id": 4,
+    "nombre": "Social Media",
+    "slug": "social-media",
+    "posts_count": 21,
+    "total_views": 12890,
+    "total_engagement": 1936,
+    "engagement_rate": 15.0,
+    "color": "#F59E0B"
+  }
+]
+```
+
+## Usage Examples
+
+### Creating a Parent-Child Category Structure
+
+<CodeGroup>
+```javascript JavaScript
+// Create parent category
+const parent = await fetch('https://api.example.com/categorias', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    nombre: 'Marketing Digital',
+    descripcion: 'Estrategias de marketing digital',
+    color: '#3B82F6'
+  })
+}).then(res => res.json());
+
+// Create child category
+const child = await fetch('https://api.example.com/categorias', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    nombre: 'SEO Técnico',
+    descripcion: 'Optimización técnica para motores de búsqueda',
+    color: '#10B981',
+    parent_id: parent.id
+  })
+}).then(res => res.json());
+```
+
+```python Python
+import requests
+
+# Create parent category
+parent = requests.post(
+  'https://api.example.com/categorias',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'},
+  json={
+    'nombre': 'Marketing Digital',
+    'descripcion': 'Estrategias de marketing digital',
+    'color': '#3B82F6'
+  }
+).json()
+
+# Create child category
+child = requests.post(
+  'https://api.example.com/categorias',
+  headers={'Authorization': 'Bearer YOUR_TOKEN'},
+  json={
+    'nombre': 'SEO Técnico',
+    'descripcion': 'Optimización técnica',
+    'color': '#10B981',
+    'parent_id': parent['id']
+  }
+).json()
+```
+</CodeGroup>
+
+### Bulk Status Update
+
+<CodeGroup>
+```javascript JavaScript
+// Deactivate multiple categories
+const categoryIds = [5, 7, 9];
+
+const results = await Promise.all(
+  categoryIds.map(id => 
+    fetch(`https://api.example.com/categorias/${id}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer YOUR_TOKEN'
+      },
+      body: JSON.stringify({ is_active: false })
+    }).then(res => res.json())
+  )
+);
+
+console.log(`Updated ${results.length} categories`);
+```
+
+```python Python
+import requests
+from concurrent.futures import ThreadPoolExecutor
+
+category_ids = [5, 7, 9]
+
+def update_category(cat_id):
+    return requests.patch(
+        f'https://api.example.com/categorias/{cat_id}',
+        headers={'Authorization': 'Bearer YOUR_TOKEN'},
+        json={'is_active': False}
+    ).json()
+
+with ThreadPoolExecutor() as executor:
+    results = list(executor.map(update_category, category_ids))
+
+print(f'Updated {len(results)} categories')
+```
+</CodeGroup>
+
+## Webhooks
+
+Subscribe to category events to receive real-time notifications:
+
+- `category.created` - New category created
+- `category.updated` - Category updated
+- `category.deleted` - Category deleted
+- `category.status_changed` - Category active status toggled
+
+Webhook payload example:
+
+```json
+{
+  "event": "category.created",
+  "timestamp": "2024-03-15T10:30:00Z",
+  "data": {
+    "id": 9,
+    "nombre": "Email Marketing",
+    "slug": "email-marketing",
+    "created_by": 1
+  }
+}
+```
+
+## Rate Limits
+
+Category API endpoints are subject to the following rate limits:
+
+- **Read operations** (GET): 1000 requests per hour
+- **Write operations** (POST, PATCH, DELETE): 100 requests per hour
+- **Statistics endpoints**: 500 requests per hour
+
+Rate limit headers are included in responses:
+
+```
+X-RateLimit-Limit: 1000
+X-RateLimit-Remaining: 995
+X-RateLimit-Reset: 1710504600
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Categories Overview" icon="folder-tree" href="/api/categories/overview">
+    Learn about category structure and hierarchies
+  </Card>
+  <Card title="Posts API" icon="newspaper" href="/api/posts/management">
+    Associate posts with categories
+  </Card>
+</CardGroup>

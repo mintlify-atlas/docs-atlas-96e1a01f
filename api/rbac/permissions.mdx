@@ -1,0 +1,765 @@
+---
+title: 'Permissions Management'
+description: 'Manage permissions and assign them to roles - Control access to features and resources in the Blog Marketing Platform'
+---
+
+## Overview
+
+The Permissions API enables fine-grained access control by managing permissions and their assignments to roles. The system includes 12 predefined permission types covering all major platform features.
+
+### Permission Types
+
+The following permissions are available in the system (defined in types.ts:11):
+
+<CardGroup cols={2}>
+  <Card title="admin_completo" icon="crown">
+    Full administrative access to all platform features
+  </Card>
+  <Card title="asignar_roles" icon="user-shield">
+    Ability to assign and modify user roles
+  </Card>
+  <Card title="comentar" icon="comment">
+    Permission to create comments on posts
+  </Card>
+  <Card title="crear_categoria" icon="folder-plus">
+    Create new content categories
+  </Card>
+  <Card title="crear_post" icon="file-plus">
+    Create new blog posts and drafts
+  </Card>
+  <Card title="editar_categoria" icon="folder-pen">
+    Edit existing category information
+  </Card>
+  <Card title="editar_post_cualquiera" icon="pen-to-square">
+    Edit any post in the system (not just own posts)
+  </Card>
+  <Card title="editar_post_propio" icon="pen">
+    Edit only posts authored by the user
+  </Card>
+  <Card title="eliminar_categoria" icon="folder-minus">
+    Delete categories from the system
+  </Card>
+  <Card title="publicar_post" icon="upload">
+    Publish posts to make them publicly visible
+  </Card>
+  <Card title="reaccionar" icon="heart">
+    React to posts and comments (likes, etc.)
+  </Card>
+  <Card title="rechazar_post" icon="ban">
+    Reject submitted posts during moderation
+  </Card>
+</CardGroup>
+
+---
+
+## Get All Permissions
+
+<Note>
+  **Function Reference:** `getAllPermisos()` - rbacService.ts:117
+</Note>
+
+Retrieves a complete list of all available permissions in the system.
+
+### Request
+
+```typescript
+GET /api/rbac/permissions
+```
+
+### Response
+
+Returns an array of permission objects.
+
+<ResponseField name="permissions" type="Permiso[]">
+  Array of permission objects
+  
+  <Expandable title="Permiso object properties">
+    <ResponseField name="id" type="number" required>
+      Unique identifier for the permission
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string" required>
+      Permission name (e.g., "crear_post", "editar_post_cualquiera")
+    </ResponseField>
+    
+    <ResponseField name="descripcion" type="string">
+      Human-readable description of what the permission grants
+    </ResponseField>
+    
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of permission creation
+    </ResponseField>
+    
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of last permission update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { getAllPermisos } from './services/rbacService';
+
+const permissions = await getAllPermisos();
+console.log(permissions);
+// [
+//   { id: 1, nombre: 'crear_post', descripcion: 'Crear posts' },
+//   { id: 2, nombre: 'editar_post', descripcion: 'Editar posts' },
+//   { id: 3, nombre: 'eliminar_post', descripcion: 'Eliminar posts' },
+//   ...
+// ]
+```
+
+```javascript JavaScript
+fetch('/api/rbac/permissions')
+  .then(response => response.json())
+  .then(permissions => console.log(permissions));
+```
+
+```bash cURL
+curl -X GET https://api.example.com/rbac/permissions \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+---
+
+## Create Permission
+
+<Note>
+  **Function Reference:** `createPermiso(data)` - rbacService.ts:144
+</Note>
+
+Creates a new custom permission that can be assigned to roles.
+
+### Request
+
+```typescript
+POST /api/rbac/permissions
+```
+
+### Parameters
+
+<ParamField body="nombre" type="string" required>
+  Name of the permission. Use snake_case convention (e.g., "export_analytics").
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Optional description explaining what the permission grants access to.
+</ParamField>
+
+### Response
+
+Returns the created permission object or `null` if creation fails.
+
+<ResponseField name="permission" type="Permiso | null">
+  The newly created permission object with all fields populated
+  
+  <Expandable title="Properties">
+    <ResponseField name="id" type="number">
+      Auto-generated unique identifier
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string">
+      The permission name provided in the request
+    </ResponseField>
+    
+    <ResponseField name="descripcion" type="string">
+      The permission description if provided
+    </ResponseField>
+    
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of creation
+    </ResponseField>
+    
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of last update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { createPermiso } from './services/rbacService';
+
+const newPermission = await createPermiso({
+  nombre: 'export_analytics',
+  descripcion: 'Exportar datos de analytics'
+});
+
+if (newPermission) {
+  console.log('Permission created:', newPermission);
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/permissions', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    nombre: 'export_analytics',
+    descripcion: 'Exportar datos de analytics'
+  })
+})
+  .then(response => response.json())
+  .then(permission => console.log('Created:', permission));
+```
+
+```bash cURL
+curl -X POST https://api.example.com/rbac/permissions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{
+    "nombre": "export_analytics",
+    "descripcion": "Exportar datos de analytics"
+  }'
+```
+</CodeGroup>
+
+---
+
+## Delete Permission
+
+<Note>
+  **Function Reference:** `deletePermiso(id)` - rbacService.ts:172
+</Note>
+
+Deletes a single permission by its ID.
+
+### Request
+
+```typescript
+DELETE /api/rbac/permissions/:id
+```
+
+### Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the permission to delete
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  `true` if the permission was successfully deleted, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { deletePermiso } from './services/rbacService';
+
+const success = await deletePermiso(8);
+
+if (success) {
+  console.log('Permission deleted successfully');
+}
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/permissions/8 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+<Warning>
+  Deleting a permission that is assigned to roles will remove it from all those roles. This may affect user access immediately.
+</Warning>
+
+---
+
+## Delete Multiple Permissions
+
+<Note>
+  **Function Reference:** `deletePermisos(ids)` - rbacService.ts:187
+</Note>
+
+Deletes multiple permissions in a single batch operation.
+
+### Request
+
+```typescript
+DELETE /api/rbac/permissions
+```
+
+### Parameters
+
+<ParamField body="ids" type="number[]" required>
+  Array of permission IDs to delete
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  `true` if all permissions were deleted successfully, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { deletePermisos } from './services/rbacService';
+
+const success = await deletePermisos([8, 9, 10]);
+
+if (success) {
+  console.log('All permissions deleted');
+}
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/permissions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"ids": [8, 9, 10]}'
+```
+</CodeGroup>
+
+---
+
+## Get Permissions by Role
+
+<Note>
+  **Function Reference:** `getPermisosByRole()` - rbacService.ts:206
+</Note>
+
+Retrieves a mapping of all roles to their assigned permissions.
+
+### Request
+
+```typescript
+GET /api/rbac/permissions/by-role
+```
+
+### Response
+
+Returns an object where keys are role IDs and values contain role information with their permissions.
+
+<ResponseField name="rolesMap" type="Record<number, RolConPermisos>">
+  Object mapping role IDs to role data with permissions
+  
+  <Expandable title="Structure">
+    <ResponseField name="[roleId]" type="RolConPermisos">
+      Role object with permissions array
+      
+      <Expandable title="Properties">
+        <ResponseField name="id" type="number">
+          Role ID
+        </ResponseField>
+        <ResponseField name="nombre" type="string">
+          Role name
+        </ResponseField>
+        <ResponseField name="descripcion" type="string">
+          Role description
+        </ResponseField>
+        <ResponseField name="permisos" type="Permiso[]">
+          Array of permission objects assigned to this role
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { getPermisosByRole } from './services/rbacService';
+
+const rolesWithPermisos = await getPermisosByRole();
+
+// Access permissions for role ID 1
+if (rolesWithPermisos[1]) {
+  console.log('Role:', rolesWithPermisos[1].nombre);
+  console.log('Permissions:', rolesWithPermisos[1].permisos);
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/permissions/by-role')
+  .then(response => response.json())
+  .then(data => {
+    Object.entries(data).forEach(([roleId, role]) => {
+      console.log(`Role ${roleId}:`, role.nombre);
+      console.log('Permissions:', role.permisos.length);
+    });
+  });
+```
+
+```bash cURL
+curl -X GET https://api.example.com/rbac/permissions/by-role \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+---
+
+## Assign Permission to Role
+
+<Note>
+  **Function Reference:** `assignPermisoToRole(rolId, permisoId)` - rbacService.ts:223
+</Note>
+
+Assigns a specific permission to a role, granting that capability to all users with that role.
+
+### Request
+
+```typescript
+POST /api/rbac/roles/:rolId/permissions
+```
+
+### Parameters
+
+<ParamField path="rolId" type="number" required>
+  The ID of the role to assign the permission to
+</ParamField>
+
+<ParamField body="permisoId" type="number" required>
+  The ID of the permission to assign
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  `true` if the permission was successfully assigned, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { assignPermisoToRole } from './services/rbacService';
+
+const rolId = 4; // Escritor role
+const permisoId = 4; // publicar_post permission
+
+const success = await assignPermisoToRole(rolId, permisoId);
+
+if (success) {
+  console.log('Permission assigned successfully');
+  // All users with "Escritor" role can now publish posts
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/roles/4/permissions', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({ permisoId: 4 })
+})
+  .then(response => response.json())
+  .then(result => console.log('Assigned:', result));
+```
+
+```bash cURL
+curl -X POST https://api.example.com/rbac/roles/4/permissions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"permisoId": 4}'
+```
+</CodeGroup>
+
+<Note>
+  Permission assignments take effect immediately for all users with the specified role.
+</Note>
+
+---
+
+## Revoke Permission from Role
+
+<Note>
+  **Function Reference:** `revokePermisoFromRole(roleId, permisoId)` - rbacService.ts:244
+</Note>
+
+Removes a specific permission from a role.
+
+### Request
+
+```typescript
+DELETE /api/rbac/roles/:roleId/permissions/:permisoId
+```
+
+### Parameters
+
+<ParamField path="roleId" type="number" required>
+  The ID of the role to revoke the permission from
+</ParamField>
+
+<ParamField path="permisoId" type="number" required>
+  The ID of the permission to revoke
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  `true` if the permission was successfully revoked, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { revokePermisoFromRole } from './services/rbacService';
+
+const roleId = 6; // Comentador role
+const permisoId = 1; // crear_post permission
+
+const success = await revokePermisoFromRole(roleId, permisoId);
+
+if (success) {
+  console.log('Permission revoked successfully');
+}
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/roles/6/permissions/1 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+<Warning>
+  Revoking permissions affects all users with that role immediately. Ensure this change aligns with your security policies.
+</Warning>
+
+---
+
+## Revoke Multiple Permissions from Role
+
+<Note>
+  **Function Reference:** `revokeManyPermisosFromRole(rolId, permisoIds)` - rbacService.ts:264
+</Note>
+
+Revokes multiple permissions from a role in a single operation.
+
+### Request
+
+```typescript
+DELETE /api/rbac/roles/:rolId/permissions
+```
+
+### Parameters
+
+<ParamField path="rolId" type="number" required>
+  The ID of the role to revoke permissions from
+</ParamField>
+
+<ParamField body="permisoIds" type="number[]" required>
+  Array of permission IDs to revoke from the role
+</ParamField>
+
+### Response
+
+<ResponseField name="success" type="boolean">
+  `true` if all permissions were successfully revoked, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { revokeManyPermisosFromRole } from './services/rbacService';
+
+const rolId = 3; // Editor role
+const permisoIds = [3, 20]; // eliminar_post, rechazar_post
+
+const success = await revokeManyPermisosFromRole(rolId, permisoIds);
+
+if (success) {
+  console.log('All permissions revoked successfully');
+}
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/roles/3/permissions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"permisoIds": [3, 20]}'
+```
+</CodeGroup>
+
+---
+
+## Helper Functions
+
+### Check Role Permission
+
+<Note>
+  **Function Reference:** `roleHasPermiso(rolId, permisoNombre)` - rbacService.ts:287
+</Note>
+
+Checks if a specific role has a particular permission by name.
+
+#### Parameters
+
+<ParamField query="rolId" type="number" required>
+  The role ID to check
+</ParamField>
+
+<ParamField query="permisoNombre" type="string" required>
+  The permission name to look for (e.g., "crear_post")
+</ParamField>
+
+#### Response
+
+<ResponseField name="hasPermission" type="boolean">
+  `true` if the role has the specified permission, `false` otherwise
+</ResponseField>
+
+#### Example
+
+```typescript
+import { roleHasPermiso } from './services/rbacService';
+
+const hasPermission = await roleHasPermiso(4, 'publicar_post');
+
+if (hasPermission) {
+  console.log('Escritor role can publish posts');
+}
+```
+
+---
+
+### Get Role Permissions
+
+<Note>
+  **Function Reference:** `getPermisosDeRol(rolId)` - rbacService.ts:308
+</Note>
+
+Retrieves all permissions assigned to a specific role.
+
+#### Parameters
+
+<ParamField query="rolId" type="number" required>
+  The role ID to fetch permissions for
+</ParamField>
+
+#### Response
+
+<ResponseField name="permissions" type="Permiso[]">
+  Array of permission objects assigned to the role
+</ResponseField>
+
+#### Example
+
+```typescript
+import { getPermisosDeRol } from './services/rbacService';
+
+const rolId = 2; // Administrador
+const permissions = await getPermisosDeRol(rolId);
+
+console.log('Admin permissions:', permissions);
+// [{ id: 1, nombre: 'crear_post', ... }, { id: 2, nombre: 'editar_post', ... }]
+```
+
+---
+
+## Type Definitions
+
+### Permiso Interface
+
+```typescript
+interface Permiso {
+  id: number;              // Unique permission identifier
+  nombre: string;          // Permission name
+  descripcion?: string;    // Optional permission description
+  created_at?: string;     // ISO 8601 creation timestamp
+  updated_at?: string;     // ISO 8601 last update timestamp
+}
+```
+
+### Permission Type
+
+The `types.ts` file defines all available permission types:
+
+```typescript
+type Permission = 
+  | 'admin_completo'
+  | 'asignar_roles'
+  | 'comentar'
+  | 'crear_categoria'
+  | 'crear_post'
+  | 'editar_categoria'
+  | 'editar_post_cualquiera'
+  | 'editar_post_propio'
+  | 'eliminar_categoria'
+  | 'publicar_post'
+  | 'reaccionar'
+  | 'rechazar_post';
+```
+
+---
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Permission Granularity">
+    - Keep permissions specific and focused on single capabilities
+    - Use separate permissions for different levels of access (e.g., `editar_post_propio` vs `editar_post_cualquiera`)
+    - Follow the principle of least privilege when assigning permissions
+    - Document custom permissions thoroughly
+  </Accordion>
+  
+  <Accordion title="Role-Permission Mapping">
+    - Regularly audit role-permission assignments
+    - Use `getPermisosByRole()` to review the complete permission landscape
+    - Test permission changes in a staging environment first
+    - Maintain documentation of which roles should have which permissions
+  </Accordion>
+  
+  <Accordion title="Security Considerations">
+    - Never grant `admin_completo` permission to roles that don't require it
+    - Monitor permission assignments for compliance with security policies
+    - Implement proper authentication checks before permission operations
+    - Log all permission changes for audit trails
+  </Accordion>
+  
+  <Accordion title="Error Handling">
+    - Always verify the role and permission IDs exist before assignment
+    - Check return values from assignment/revocation operations
+    - Implement proper error messages for failed operations
+    - Handle edge cases like duplicate assignments gracefully
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Permission Matrix Example
+
+Here's a typical permission matrix for the predefined roles:
+
+| Permission | Creador | Administrador | Editor | Escritor | Autor | Comentador |
+|------------|---------|---------------|--------|----------|-------|------------|
+| admin_completo | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| asignar_roles | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| crear_post | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| editar_post_cualquiera | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| editar_post_propio | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ |
+| publicar_post | ✅ | ✅ | ✅ | ❌ | ✅ | ❌ |
+| crear_categoria | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| eliminar_categoria | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| comentar | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| reaccionar | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+---
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Roles API" icon="users-gear" href="/api/rbac/roles">
+    Manage roles and role assignments
+  </Card>
+  <Card title="User Management" icon="user" href="/api/users">
+    Manage users and their role assignments
+  </Card>
+</CardGroup>

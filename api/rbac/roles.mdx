@@ -1,0 +1,416 @@
+---
+title: 'Roles Management'
+description: 'Manage user roles in the Blog Marketing Platform - Create, read, and delete roles with full CRUD operations'
+---
+
+## Overview
+
+The Roles API allows you to manage user roles in the Blog Marketing Platform. The system includes 6 predefined roles with different permission levels, and you can create custom roles to fit your organization's needs.
+
+### Available Roles
+
+The platform includes the following predefined roles:
+
+<CardGroup cols={2}>
+  <Card title="Creador" icon="crown">
+    Complete system access with all permissions
+  </Card>
+  <Card title="Administrador" icon="shield">
+    System management and configuration capabilities
+  </Card>
+  <Card title="Editor" icon="pen-to-square">
+    Content editing and moderation permissions
+  </Card>
+  <Card title="Escritor" icon="pen">
+    Content creation and drafting capabilities
+  </Card>
+  <Card title="Autor" icon="file-pen">
+    Post publishing and authoring permissions
+  </Card>
+  <Card title="Comentador" icon="comment">
+    Basic commenting and interaction permissions
+  </Card>
+</CardGroup>
+
+---
+
+## Get All Roles
+
+<Note>
+  **Function Reference:** `getAllRoles()` - rbacService.ts:31
+</Note>
+
+Retrieves a list of all available roles in the system.
+
+### Request
+
+```typescript
+GET /api/rbac/roles
+```
+
+### Response
+
+Returns an array of role objects.
+
+<ResponseField name="roles" type="Rol[]">
+  Array of role objects
+  
+  <Expandable title="Rol object properties">
+    <ResponseField name="id" type="number" required>
+      Unique identifier for the role
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string" required>
+      Role name (e.g., "Creador", "Administrador", "Editor")
+    </ResponseField>
+    
+    <ResponseField name="descripcion" type="string">
+      Human-readable description of the role's purpose
+    </ResponseField>
+    
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of role creation
+    </ResponseField>
+    
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of last role update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { getAllRoles } from './services/rbacService';
+
+const roles = await getAllRoles();
+console.log(roles);
+// [
+//   { id: 1, nombre: 'Creador', descripcion: 'Acceso completo' },
+//   { id: 2, nombre: 'Administrador', descripcion: 'Gestión del sistema' },
+//   ...
+// ]
+```
+
+```javascript JavaScript
+fetch('/api/rbac/roles')
+  .then(response => response.json())
+  .then(roles => console.log(roles));
+```
+
+```bash cURL
+curl -X GET https://api.example.com/rbac/roles \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+---
+
+## Create Role
+
+<Note>
+  **Function Reference:** `createRol(data)` - rbacService.ts:55
+</Note>
+
+Creates a new custom role in the system.
+
+### Request
+
+```typescript
+POST /api/rbac/roles
+```
+
+### Parameters
+
+<ParamField body="nombre" type="string" required>
+  Name of the role. Should be descriptive and unique.
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Optional description explaining the role's purpose and permissions.
+</ParamField>
+
+### Response
+
+Returns the created role object or `null` if creation fails.
+
+<ResponseField name="role" type="Rol | null">
+  The newly created role object with all fields populated
+  
+  <Expandable title="Properties">
+    <ResponseField name="id" type="number">
+      Auto-generated unique identifier
+    </ResponseField>
+    
+    <ResponseField name="nombre" type="string">
+      The role name provided in the request
+    </ResponseField>
+    
+    <ResponseField name="descripcion" type="string">
+      The role description if provided
+    </ResponseField>
+    
+    <ResponseField name="created_at" type="string">
+      ISO 8601 timestamp of creation
+    </ResponseField>
+    
+    <ResponseField name="updated_at" type="string">
+      ISO 8601 timestamp of last update
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { createRol } from './services/rbacService';
+
+const newRole = await createRol({
+  nombre: 'Moderador',
+  descripcion: 'Puede moderar contenido y usuarios'
+});
+
+if (newRole) {
+  console.log('Role created:', newRole);
+  // { id: 7, nombre: 'Moderador', descripcion: '...' }
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/roles', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({
+    nombre: 'Moderador',
+    descripcion: 'Puede moderar contenido y usuarios'
+  })
+})
+  .then(response => response.json())
+  .then(role => console.log('Created:', role));
+```
+
+```bash cURL
+curl -X POST https://api.example.com/rbac/roles \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{
+    "nombre": "Moderador",
+    "descripcion": "Puede moderar contenido y usuarios"
+  }'
+```
+</CodeGroup>
+
+<Warning>
+  Ensure the role name is unique. Duplicate role names may cause conflicts in permission management.
+</Warning>
+
+---
+
+## Delete Role
+
+<Note>
+  **Function Reference:** `deleteRol(id)` - rbacService.ts:83
+</Note>
+
+Deletes a single role by its ID.
+
+### Request
+
+```typescript
+DELETE /api/rbac/roles/:id
+```
+
+### Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the role to delete
+</ParamField>
+
+### Response
+
+Returns a boolean indicating success or failure.
+
+<ResponseField name="success" type="boolean">
+  `true` if the role was successfully deleted, `false` otherwise
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { deleteRol } from './services/rbacService';
+
+const roleId = 7;
+const success = await deleteRol(roleId);
+
+if (success) {
+  console.log('Role deleted successfully');
+} else {
+  console.error('Failed to delete role');
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/roles/7', {
+  method: 'DELETE',
+  headers: {
+    'Authorization': 'Bearer YOUR_TOKEN'
+  }
+})
+  .then(response => response.json())
+  .then(result => console.log('Deleted:', result));
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/roles/7 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+</CodeGroup>
+
+<Warning>
+  Deleting a role that is currently assigned to users may cause permission issues. Ensure users are reassigned to different roles before deletion.
+</Warning>
+
+---
+
+## Delete Multiple Roles
+
+<Note>
+  **Function Reference:** `deleteRoles(ids)` - rbacService.ts:98
+</Note>
+
+Deletes multiple roles in a single operation using their IDs.
+
+### Request
+
+```typescript
+DELETE /api/rbac/roles
+```
+
+### Parameters
+
+<ParamField body="ids" type="number[]" required>
+  Array of role IDs to delete. Each ID must correspond to an existing role.
+</ParamField>
+
+### Response
+
+Returns a boolean indicating whether all deletions succeeded.
+
+<ResponseField name="success" type="boolean">
+  `true` if all roles were successfully deleted, `false` if any deletion failed
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```typescript TypeScript
+import { deleteRoles } from './services/rbacService';
+
+const roleIds = [7, 8, 9];
+const success = await deleteRoles(roleIds);
+
+if (success) {
+  console.log('All roles deleted successfully');
+} else {
+  console.error('Failed to delete some or all roles');
+}
+```
+
+```javascript JavaScript
+fetch('/api/rbac/roles', {
+  method: 'DELETE',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_TOKEN'
+  },
+  body: JSON.stringify({ ids: [7, 8, 9] })
+})
+  .then(response => response.json())
+  .then(result => console.log('Batch delete:', result));
+```
+
+```bash cURL
+curl -X DELETE https://api.example.com/rbac/roles \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"ids": [7, 8, 9]}'
+```
+</CodeGroup>
+
+---
+
+## Type Definitions
+
+### Rol Interface
+
+```typescript
+interface Rol {
+  id: number;              // Unique role identifier
+  nombre: string;          // Role name
+  descripcion?: string;    // Optional role description
+  created_at?: string;     // ISO 8601 creation timestamp
+  updated_at?: string;     // ISO 8601 last update timestamp
+}
+```
+
+### RolConPermisos Interface
+
+```typescript
+interface RolConPermisos extends Rol {
+  permisos: Permiso[];     // Array of permissions assigned to this role
+}
+```
+
+### Role Types
+
+The `types.ts` file defines the following role type:
+
+```typescript
+type Role = 'creador' | 'administrador' | 'editor' | 'escritor' | 'autor' | 'comentador';
+```
+
+---
+
+## Best Practices
+
+<AccordionGroup>
+  <Accordion title="Role Naming Conventions">
+    - Use descriptive names that clearly indicate the role's purpose
+    - Follow consistent naming patterns (e.g., Spanish or English, not mixed)
+    - Avoid special characters in role names
+    - Keep names concise but meaningful
+  </Accordion>
+  
+  <Accordion title="Permission Management">
+    - Always verify role assignments before deletion
+    - Use the RolConPermisos interface when working with roles and their permissions together
+    - Document custom roles and their intended permissions
+    - Regularly audit role assignments for security compliance
+  </Accordion>
+  
+  <Accordion title="Error Handling">
+    - Always check for null returns from create operations
+    - Verify boolean success responses before proceeding with dependent operations
+    - Implement proper error logging for failed role operations
+    - Handle edge cases like duplicate role names gracefully
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Permissions API" icon="key" href="/api/rbac/permissions">
+    Manage permissions and assign them to roles
+  </Card>
+  <Card title="User Management" icon="users" href="/api/users">
+    Assign roles to users and manage user permissions
+  </Card>
+</CardGroup>

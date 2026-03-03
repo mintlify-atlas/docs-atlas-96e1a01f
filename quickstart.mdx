@@ -1,80 +1,369 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: 'Quickstart'
+description: 'Get started with Blog Marketing Platform in 5 minutes - from account creation to your first blog post'
 ---
 
-## Get started in three steps
+# Quickstart Guide
 
-Get your documentation site running locally and make your first customization.
+Get up and running with Blog Marketing Platform in just a few minutes. This guide will walk you through creating an account, exploring the dashboard, and publishing your first blog post.
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Before you begin, make sure you have:
 
-### Step 2: Deploy your changes
-
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
-
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
-
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
-
-### Step 3: Go live
-
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
-
-## Next steps
-
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
+- A modern web browser (Chrome, Firefox, Safari, or Edge)
+- An email address for account registration
+- (Optional) Backend API running at `http://localhost:3000/api/v1`
 
 <Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
+  The platform can run in **mock mode** without a backend, perfect for testing and development.
+</Note>
+
+## Step 1: Create Your Account
+
+Start by registering for a new account.
+
+<Steps>
+  <Step title="Navigate to Registration">
+    Open your browser and go to the registration page at `/auth/register`.
+  </Step>
+
+  <Step title="Fill Out Registration Form">
+    Enter your information:
+    
+    - **First Name**: Your first name
+    - **Last Name**: Your last name
+    - **Email**: Your email address (must be unique)
+    - **Password**: A strong password (min. 8 characters)
+    - **Confirm Password**: Re-enter your password
+    
+    <CodeGroup>
+    ```tsx Example Registration
+    const userData = {
+      firstName: 'John',
+      lastName: 'Doe',
+      email: 'john.doe@example.com',
+      password: 'SecurePass123!',
+      confirmPassword: 'SecurePass123!',
+      acceptTerms: true
+    };
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Accept Terms">
+    Check the box to accept the Terms and Conditions and Privacy Policy.
+  </Step>
+
+  <Step title="Submit Registration">
+    Click the **"Create Account"** button. The system will:
+    
+    - Validate your email is available (you'll see a green checkmark)
+    - Create your account with the "Author" role by default
+    - Automatically log you in
+    - Redirect you to the onboarding flow
+  </Step>
+</Steps>
+
+<Note type="success">
+  **Email Validation**: The platform checks email availability in real-time as you type, showing a green checkmark when available or a red X if already taken.
+</Note>
+
+### Default User Role
+
+New users are automatically assigned the **Author** role (⏳) with these permissions:
+
+- Create and edit your own posts
+- Comment on published content
+- React to posts and comments
+- Submit posts for editorial review
+
+## Step 2: Complete Onboarding
+
+After registration, you'll see a welcome onboarding flow that introduces you to the platform's key features.
+
+<Accordion title="Onboarding Features">
+  - Interactive tour of the admin dashboard
+  - Overview of the post creation wizard
+  - Introduction to categories and keywords
+  - Tips for your first blog post
+</Accordion>
+
+## Step 3: Explore the Dashboard
+
+Once logged in, you'll land on your personalized dashboard:
+
+```typescript
+// The dashboard shows different content based on your role
+const dashboardViews = {
+  creator: 'Full analytics, user management, all posts',
+  admin: 'Analytics, user management, content moderation',
+  editor: 'Content overview, pending posts, categories',
+  writer: 'Your posts, drafts, analytics for your content',
+  author: 'Your posts, drafts, analytics for your content',
+  commenter: 'Recent posts, your comments, activity feed'
+};
+```
+
+### Dashboard Components
+
+<CardGroup cols={2}>
+  <Card title="Stats Cards" icon="chart-bar">
+    View your key metrics: total posts, published count, total views, and engagement.
+  </Card>
+  
+  <Card title="Recent Posts" icon="file-text">
+    Quick access to your recently created or edited posts.
+  </Card>
+  
+  <Card title="Activity Feed" icon="activity">
+    See recent actions and updates from your team.
+  </Card>
+  
+  <Card title="Quick Actions" icon="zap">
+    One-click access to create posts, manage categories, and more.
+  </Card>
+</CardGroup>
+
+## Step 4: Create Your First Post
+
+Now let's create your first blog post using the intuitive post creation wizard.
+
+<Steps>
+  <Step title="Open Post Creation Wizard">
+    Click the **"Create Post"** button or use the quick action menu. The wizard has 4 steps:
+    
+    1. **Basic Information** - Title, category, excerpt
+    2. **Content** - Write your article
+    3. **SEO** - Meta tags and keywords
+    4. **Publication** - Publish or schedule
+  </Step>
+
+  <Step title="Step 1: Basic Information">
+    Fill in the essential details:
+    
+    <CodeGroup>
+    ```tsx Post Basic Info
+    const postData = {
+      title: 'Getting Started with Content Marketing',
+      categoryId: '1', // Select from available categories
+      excerpt: 'Learn the fundamentals of content marketing and how to create engaging blog posts that drive results.',
+      tags: ['marketing', 'content', 'beginner']
+    };
+    ```
+    </CodeGroup>
+    
+    - **Title**: Your post headline (required)
+    - **Category**: Select from existing categories (required)
+    - **Excerpt**: A brief summary (shown in post listings)
+    - **Tags**: Add relevant tags for organization
+  </Step>
+
+  <Step title="Step 2: Write Content">
+    Use the built-in MDX editor to write your content:
+    
+    ```mdx Example Content
+    # Introduction
+    
+    Content marketing is essential for modern businesses. In this guide, we'll explore:
+    
+    - Why content marketing matters
+    - How to create compelling content
+    - Best practices for SEO
+    
+    ## Key Principles
+    
+    1. **Know Your Audience**: Understand who you're writing for
+    2. **Provide Value**: Every post should solve a problem
+    3. **Be Consistent**: Regular publishing builds trust
+    
+    > "Content is king, but engagement is queen, and the lady rules the house." - Mari Smith
+    ```
+    
+    The editor supports:
+    - Markdown formatting (headings, lists, quotes)
+    - Code blocks with syntax highlighting
+    - Images and media embeds
+    - Real-time preview
+  </Step>
+
+  <Step title="Step 3: SEO Optimization">
+    Optimize your post for search engines:
+    
+    ```typescript
+    const seoData = {
+      metaTitle: 'Getting Started with Content Marketing | Your Blog',
+      metaDescription: 'Learn content marketing fundamentals, best practices, and strategies to create engaging blog posts that drive traffic and conversions.',
+      focusKeyword: 'content marketing'
+    };
+    ```
+    
+    - **Meta Title**: SEO-friendly title (50-60 chars)
+    - **Meta Description**: Search result snippet (150-160 chars)
+    - **Focus Keyword**: Primary keyword for this post
+  </Step>
+
+  <Step title="Step 4: Publish Settings">
+    Configure how your post will be published:
+    
+    ```typescript
+    const publishSettings = {
+      status: 'published', // or 'draft', 'pending', 'scheduled'
+      allowComments: true,
+      featured: false, // Pin to homepage
+      notifySubscribers: true,
+      publishDate: new Date() // or future date for scheduling
+    };
+    ```
+    
+    **Status Options**:
+    - **Draft**: Save without publishing (visible only to you)
+    - **Pending**: Submit for editorial review
+    - **Published**: Publish immediately (if you have permission)
+    - **Scheduled**: Publish at a specific date/time
+  </Step>
+
+  <Step title="Submit Your Post">
+    Click **"Publish Post"** or **"Save as Draft"**. The system will:
+    
+    - Validate all required fields
+    - Save your content
+    - Generate a unique slug from your title
+    - Send notifications (if applicable)
+    - Redirect you to your post or posts list
+  </Step>
+</Steps>
+
+<Note type="warning">
+  **Permission Check**: Authors and Writers submit posts as "Pending" by default. Editors and Admins can publish directly.
+</Note>
+
+## Step 5: View Your Published Post
+
+Once published, your post is live! You can:
+
+- **View it** on the public blog
+- **Share it** via the share button
+- **Edit it** from your posts dashboard
+- **Track analytics** to see views and engagement
+
+```typescript
+// Example post URL structure
+const postUrl = `/blog/${post.slug}`;
+// e.g., /blog/getting-started-with-content-marketing
+```
+
+## Understanding Post States
+
+Your posts can have different states based on your role and actions:
+
+<Accordion title="Post State Workflow">
+  ```mermaid
+  graph LR
+    A[Draft] --> B[Pending Review]
+    B --> C[Published]
+    B --> D[Rejected]
+    A --> C
+    C --> E[Archived]
+    D --> A
+  ```
+  
+  - **Draft**: Work in progress, visible only to you
+  - **Pending**: Submitted for editorial review
+  - **Published**: Live on your blog
+  - **Scheduled**: Will publish at specified date/time
+  - **Rejected**: Returned by editor with feedback
+  - **Archived**: Removed from public view but kept for reference
+</Accordion>
+
+## Next Steps
+
+Congratulations! You've created your first post. Here's what to explore next:
+
+<CardGroup cols={2}>
+  <Card title="Post Management" icon="folder" href="/posts/management">
+    Learn to edit, organize, and optimize your existing posts.
+  </Card>
+  
+  <Card title="Categories & Tags" icon="tag" href="/categories">
+    Organize your content with categories and tags.
+  </Card>
+  
+  <Card title="Analytics" icon="line-chart" href="/analytics">
+    Track performance and understand your audience.
+  </Card>
+  
+  <Card title="Team Collaboration" icon="users" href="/collaboration">
+    Work with editors and other team members.
+  </Card>
+</CardGroup>
+
+## Common Tasks
+
+### Edit an Existing Post
+
+```typescript
+// Navigate to your posts list
+// Click on any post to edit
+// Or use the quick edit button
+
+import { updatePost } from './services/postsService';
+
+const handleUpdate = async (postId: number, updates: Partial<Post>) => {
+  await updatePost(postId, updates);
+};
+```
+
+### Add Categories
+
+As an Editor or Admin, you can create new categories:
+
+```typescript
+import { createCategory } from './services/categoriesService';
+
+const newCategory = await createCategory({
+  name: 'Product Updates',
+  slug: 'product-updates',
+  description: 'Latest product news and feature releases',
+  isActive: true
+});
+```
+
+### Manage Comments
+
+Monitor and moderate comments on your posts:
+
+```typescript
+import { moderateComment } from './services/commentsService';
+
+// Approve or reject comments
+await moderateComment(commentId, {
+  status: 'approved', // or 'rejected'
+  moderatorNotes: 'Looks good!'
+});
+```
+
+## Getting Help
+
+<Note type="info">
+  Need assistance? Check out our comprehensive documentation or reach out to your admin for role-specific questions.
+</Note>
+
+### Useful Resources
+
+- **[Installation Guide](/installation)**: Set up for development
+- **[API Documentation](/api/posts/overview)**: Integrate with the backend
+- **[Developer Guide](/development/components)**: Build custom features
+- **[Roles & Permissions](/features/user-roles)**: Understand access control
+
+## Tips for Success
+
+1. **Start with Drafts**: Don't worry about perfection - save drafts and refine later
+2. **Use Categories**: Organize content from the start for better navigation
+3. **Focus on SEO**: Fill out meta descriptions and use focus keywords
+4. **Engage with Comments**: Respond to readers to build community
+5. **Check Analytics**: Learn what content resonates with your audience
+
+<Note type="success">
+  You're all set! Start creating amazing content with Blog Marketing Platform.
 </Note>

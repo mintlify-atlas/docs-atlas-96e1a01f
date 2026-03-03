@@ -1,0 +1,487 @@
+---
+title: 'Post Statistics'
+description: 'Analytics and performance metrics for blog posts'
+icon: 'chart-line'
+---
+
+## Overview
+
+The Posts Statistics API provides powerful analytics endpoints to track post performance, identify trending content, and understand audience engagement.
+
+## Popular Posts
+
+Get the most viewed posts.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsPopulares(limit: number = 10): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/populares?limit=5" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+// Get top 10 most popular posts
+const popularPosts = await getPostsPopulares(10);
+
+popularPosts.forEach(post => {
+  console.log(`${post.title}: ${post.views} views`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="10">
+  Number of posts to return (max 100)
+</ParamField>
+
+### Response
+
+Returns an array of Post objects sorted by view count (descending).
+
+```json
+[
+  {
+    "id": 45,
+    "title": "10 Marketing Strategies That Actually Work",
+    "slug": "10-marketing-strategies-that-work",
+    "views": 5247,
+    "likes": 312,
+    "comments": 89,
+    "shares": 156
+  }
+]
+```
+
+---
+
+## Trending Posts
+
+Get posts that are currently trending based on recent engagement.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsTrending(limit: number = 10): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/trending?limit=5" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const trendingPosts = await getPostsTrending(5);
+
+// Display trending posts on homepage
+trendingPosts.forEach(post => {
+  console.log(`📈 ${post.title}`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="10">
+  Number of trending posts to return
+</ParamField>
+
+### Response
+
+Returns an array of Post objects sorted by trending score (considers recent views, likes, and shares).
+
+<Info>
+  Trending algorithm weighs recent engagement more heavily than total engagement, helping surface timely content.
+</Info>
+
+---
+
+## Posts with Engagement
+
+Get posts with detailed engagement metrics.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsConEngagement(limit: number = 20): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/engagement?limit=20" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const engagedPosts = await getPostsConEngagement(20);
+
+// Calculate engagement rate
+engagedPosts.forEach(post => {
+  const engagementRate = 
+    (post.likes + post.comments + post.shares) / post.views;
+  console.log(`${post.title}: ${(engagementRate * 100).toFixed(2)}%`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="20">
+  Number of posts to return
+</ParamField>
+
+### Response
+
+Returns posts with all engagement metrics populated (views, likes, comments, shares).
+
+---
+
+## Most Shared Posts
+
+Get posts with the highest share counts.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsMasCompartidos(limit: number = 10): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/mas-compartidos?limit=10" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const sharedPosts = await getPostsMasCompartidos(10);
+
+console.log('Most viral content:');
+sharedPosts.forEach(post => {
+  console.log(`${post.title}: ${post.shares} shares`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="limit" type="number" default="10">
+  Number of posts to return
+</ParamField>
+
+### Response
+
+Returns an array of Post objects sorted by share count (descending).
+
+---
+
+## Posts Without Comments
+
+Find posts that haven't received any comments.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getPostsSinComentarios(): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts/sin-comentarios \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const noCommentPosts = await getPostsSinComentarios();
+
+console.log(`${noCommentPosts.length} posts need engagement`);
+
+// These posts might benefit from promotion or improved CTAs
+```
+</CodeGroup>
+
+### Response
+
+Returns an array of Post objects with `comments` equal to 0.
+
+<Tip>
+  Use this endpoint to identify content that needs more promotion or engagement tactics.
+</Tip>
+
+---
+
+## Old Drafts
+
+Find draft posts that haven't been updated recently.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getBorradoresAntiguos(): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts/borradores-antiguos \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const oldDrafts = await getBorradoresAntiguos();
+
+console.log(`Found ${oldDrafts.length} stale drafts`);
+
+// Remind authors to finish or archive these posts
+oldDrafts.forEach(draft => {
+  const daysSinceUpdate = 
+    (Date.now() - new Date(draft.updatedAt).getTime()) / (1000 * 60 * 60 * 24);
+  console.log(`"${draft.title}" - ${daysSinceUpdate.toFixed(0)} days old`);
+});
+```
+</CodeGroup>
+
+### Response
+
+Returns an array of draft Post objects that haven't been updated in a defined period (typically 30+ days).
+
+---
+
+## Dashboard Overview
+
+Get summary statistics for the dashboard.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getDashboardOverview(): Promise<any>
+```
+
+```bash cURL
+curl -X GET https://api.yourdomain.com/posts/stats/dashboard \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const stats = await getDashboardOverview();
+
+console.log(`
+  Total Posts: ${stats.totalPosts}
+  Published: ${stats.published}
+  Drafts: ${stats.draft}
+  Pending Review: ${stats.pending}
+  Total Views: ${stats.totalViews}
+  Total Engagement: ${stats.totalEngagement}
+`);
+```
+</CodeGroup>
+
+### Response
+
+<ResponseField name="totalPosts" type="number">
+  Total number of posts
+</ResponseField>
+
+<ResponseField name="published" type="number">
+  Number of published posts
+</ResponseField>
+
+<ResponseField name="draft" type="number">
+  Number of draft posts
+</ResponseField>
+
+<ResponseField name="pending" type="number">
+  Number of posts pending review
+</ResponseField>
+
+<ResponseField name="rejected" type="number">
+  Number of rejected posts
+</ResponseField>
+
+<ResponseField name="totalViews" type="number">
+  Sum of all post views
+</ResponseField>
+
+<ResponseField name="totalLikes" type="number">
+  Sum of all post likes
+</ResponseField>
+
+<ResponseField name="totalComments" type="number">
+  Sum of all post comments
+</ResponseField>
+
+<ResponseField name="totalShares" type="number">
+  Sum of all post shares
+</ResponseField>
+
+<ResponseField name="totalEngagement" type="number">
+  Combined engagement metric (likes + comments + shares)
+</ResponseField>
+
+---
+
+## Statistics by Month
+
+Get monthly statistics for trend analysis.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getEstadisticasPorMes(meses: number = 12): Promise<any>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/stats/por-mes?meses=6" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const monthlyStats = await getEstadisticasPorMes(12);
+
+// Visualize growth over time
+monthlyStats.data.forEach(month => {
+  console.log(`${month.month}: ${month.postsPublished} posts, ${month.totalViews} views`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField query="meses" type="number" default="12">
+  Number of months of data to retrieve
+</ParamField>
+
+### Response
+
+```json
+{
+  "data": [
+    {
+      "month": "2024-01",
+      "postsPublished": 24,
+      "totalViews": 15420,
+      "totalLikes": 892,
+      "totalComments": 234,
+      "totalShares": 156,
+      "avgReadTime": 8.5
+    }
+  ]
+}
+```
+
+---
+
+## Best Performing Posts by Author
+
+Get top performing posts for a specific author.
+
+<CodeGroup>
+```typescript Function Signature
+export async function getMejorRendimientoPorAutor(
+  autorId: number,
+  limit: number = 5
+): Promise<Post[]>
+```
+
+```bash cURL
+curl -X GET "https://api.yourdomain.com/posts/stats/autor/42/mejor-rendimiento?limit=5" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+```typescript JavaScript
+const authorTopPosts = await getMejorRendimientoPorAutor(42, 5);
+
+console.log('Author\'s best performing content:');
+authorTopPosts.forEach((post, index) => {
+  console.log(`${index + 1}. ${post.title} - ${post.views} views`);
+});
+```
+</CodeGroup>
+
+### Parameters
+
+<ParamField path="autorId" type="number" required>
+  User ID of the author
+</ParamField>
+
+<ParamField query="limit" type="number" default="5">
+  Number of top posts to return
+</ParamField>
+
+### Response
+
+Returns an array of the author's best performing Post objects, sorted by engagement metrics.
+
+---
+
+## Analytics Best Practices
+
+<AccordionGroup>
+  <Accordion title="Tracking View Metrics">
+    Use the `incrementarVista` endpoint (see Interactions) to track each page view. Include `userId` when available and `ipAddress` to prevent duplicate counting.
+  </Accordion>
+  
+  <Accordion title="Calculating Engagement Rate">
+    Engagement rate = (likes + comments + shares) / views × 100
+    
+    A good engagement rate is typically 2-5% for blog content.
+  </Accordion>
+  
+  <Accordion title="Understanding Trending vs Popular">
+    - **Popular**: Total views over all time
+    - **Trending**: Recent engagement velocity (views/likes in last 7-30 days)
+    
+    Use Popular for evergreen content, Trending for timely content.
+  </Accordion>
+  
+  <Accordion title="Monitoring Content Health">
+    Regularly check:
+    - Posts without comments (engagement opportunities)
+    - Old drafts (content pipeline bottlenecks)
+    - Monthly trends (growth trajectory)
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## Example: Analytics Dashboard
+
+Here's how to build a comprehensive analytics dashboard:
+
+```typescript
+async function buildAnalyticsDashboard() {
+  // Fetch all analytics data in parallel
+  const [
+    overview,
+    popular,
+    trending,
+    monthlyStats,
+    noComments
+  ] = await Promise.all([
+    getDashboardOverview(),
+    getPostsPopulares(5),
+    getPostsTrending(5),
+    getEstadisticasPorMes(6),
+    getPostsSinComentarios()
+  ]);
+
+  return {
+    overview: {
+      totalPosts: overview.totalPosts,
+      avgEngagementRate: (
+        (overview.totalLikes + overview.totalComments) / 
+        overview.totalViews * 100
+      ).toFixed(2),
+      postsNeedingAttention: noComments.length
+    },
+    topContent: {
+      popular: popular.map(p => ({
+        title: p.title,
+        views: p.views,
+        url: `/posts/${p.slug}`
+      })),
+      trending: trending.map(p => ({
+        title: p.title,
+        views: p.views,
+        url: `/posts/${p.slug}`
+      }))
+    },
+    trends: monthlyStats.data,
+    actionItems: noComments.map(p => ({
+      postId: p.id,
+      title: p.title,
+      issue: 'No comments - needs engagement'
+    }))
+  };
+}
+```

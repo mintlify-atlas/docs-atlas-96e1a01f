@@ -1,0 +1,134 @@
+---
+title: 'Introduction'
+description: 'Welcome to the Blog Marketing Platform - A powerful SaaS solution for content management and blog marketing'
+---
+
+# Welcome to Blog Marketing Platform
+
+The Blog Marketing Platform is a modern, full-featured SaaS application built with Astro and React for managing blogs, content teams, and marketing operations. It combines powerful content management with role-based access control, analytics, and collaborative workflows.
+
+## What is Blog Marketing Platform?
+
+This platform is designed for marketing teams, content creators, and businesses that need a robust solution for:
+
+- **Content Creation & Management**: Create, edit, and publish blog posts with a rich MDX editor
+- **Team Collaboration**: Work together with role-based permissions and approval workflows
+- **Analytics & Insights**: Track performance, engagement, and content metrics
+- **Marketing Operations**: Manage categories, keywords, and SEO optimization
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="Rich Content Editor" icon="pen-tool">
+    Built-in MDX editor with real-time preview, markdown support, and media management for creating beautiful blog posts.
+  </Card>
+  
+  <Card title="Role-Based Access Control" icon="shield">
+    6 user roles (Creator, Admin, Editor, Writer, Author, Commenter) with granular permission control.
+  </Card>
+  
+  <Card title="Comments & Engagement" icon="message-circle">
+    Interactive comment system with moderation tools, reactions, and nested replies.
+  </Card>
+  
+  <Card title="Analytics Dashboard" icon="bar-chart">
+    Track views, engagement, popular content, and performance metrics in real-time.
+  </Card>
+  
+  <Card title="Category Management" icon="folder">
+    Organize content with hierarchical categories and automatic engagement tracking.
+  </Card>
+  
+  <Card title="SEO Optimization" icon="search">
+    Built-in SEO tools with meta management, keywords, and focus keyword optimization.
+  </Card>
+</CardGroup>
+
+## Technology Stack
+
+The platform is built with modern web technologies:
+
+- **Frontend Framework**: [Astro](https://astro.build) with React integration
+- **UI Components**: React with TypeScript
+- **State Management**: [Zustand](https://zustand-demo.pmnd.rs/) for reactive state
+- **Styling**: Tailwind CSS with dark mode support
+- **Animations**: Framer Motion and GSAP
+- **Forms**: React Hook Form with Zod validation
+- **Backend API**: RESTful API (configurable)
+
+## User Roles & Permissions
+
+The platform supports 6 distinct user roles with different permission levels:
+
+| Role | Icon | Key Permissions |
+|------|------|----------------|
+| **Creator** | 👑 | Full admin access to all features |
+| **Admin** | 🛡️ | Manage users, roles, categories, and all content |
+| **Editor** | ✏️ | Edit any post, manage categories, publish content |
+| **Writer** | 🖋️ | Create and edit own posts, submit for review |
+| **Author** | ⏳ | Create and edit own posts, submit for review |
+| **Commenter** | 💬 | Comment and react to published content |
+
+## Architecture Overview
+
+The platform follows a modern SaaS architecture:
+
+```mermaid
+graph LR
+    A[Astro Frontend] --> B[React Components]
+    B --> C[Zustand Store]
+    C --> D[API Client]
+    D --> E[Backend API]
+    E --> F[Database]
+    B --> G[Authentication]
+    G --> H[JWT Tokens]
+```
+
+<Note>
+  The platform supports both mock data mode and real API mode, making it perfect for development, testing, and production deployments.
+</Note>
+
+## Getting Started
+
+Ready to get started? Follow these guides:
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get up and running in 5 minutes - create your account and publish your first post.
+  </Card>
+  
+  <Card title="Installation" icon="download" href="/installation">
+    Install and configure the platform for your local development or production environment.
+  </Card>
+  
+  <Card title="API Configuration" icon="settings" href="/api-configuration">
+    Connect to your backend API and configure authentication.
+  </Card>
+  
+  <Card title="User Management" icon="users" href="/user-management">
+    Learn about user roles, permissions, and team management.
+  </Card>
+</CardGroup>
+
+## Use Cases
+
+The Blog Marketing Platform is perfect for:
+
+- **Marketing Agencies**: Manage multiple clients and content teams
+- **Corporate Blogs**: Internal content workflows with approval processes
+- **Content Publishers**: Collaborative writing with editorial oversight
+- **SaaS Companies**: Marketing blog with team collaboration
+- **Educational Platforms**: Course content and community engagement
+
+## What's Next?
+
+Explore the documentation to learn more:
+
+- **[Quickstart Guide](/quickstart)**: Create your first blog post in minutes
+- **[Installation Guide](/installation)**: Set up your development environment
+- **[API Reference](/api/posts/overview)**: Integrate with the backend API
+- **[Developer Guide](/development/components)**: Explore available UI components
+
+<Note type="tip">
+  New to the platform? Start with the **[Quickstart Guide](/quickstart)** to get hands-on experience right away.
+</Note>

@@ -1,0 +1,189 @@
+---
+title: 'Users API Overview'
+description: 'Comprehensive guide to user management in the Blog Marketing Platform'
+icon: 'users'
+---
+
+## Introduction
+
+The Users API provides comprehensive endpoints for managing users, roles, and permissions in the Blog Marketing Platform. This API allows you to list users, update their information, change roles, manage status, and delete users.
+
+## Base URL
+
+```
+GET /api/v1/users
+```
+
+## Authentication
+
+All Users API endpoints require authentication. Include your access token in the Authorization header:
+
+```bash
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+## User Object
+
+The User object represents a user in the system with the following structure:
+
+<ResponseField name="id" type="number" required>
+  Unique identifier for the user
+</ResponseField>
+
+<ResponseField name="username" type="string" required>
+  Unique username for the user
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  User's email address
+</ResponseField>
+
+<ResponseField name="firstName" type="string" required>
+  User's first name
+</ResponseField>
+
+<ResponseField name="lastName" type="string" required>
+  User's last name
+</ResponseField>
+
+<ResponseField name="role" type="string" required>
+  User's role in the system. Available roles:
+  - `administrador` - Full system access
+  - `editor` - Can publish and edit any post
+  - `autor` - Can create and edit own posts
+  - `escritor` - Can create posts (equivalent to autor)
+  - `comentador` - Can only comment and react
+</ResponseField>
+
+<ResponseField name="avatar" type="string" required>
+  URL to user's avatar image
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Current user status. One of: `active`, `inactive`, `suspended`
+</ResponseField>
+
+<ResponseField name="lastLogin" type="string" required>
+  ISO 8601 timestamp of user's last login
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 timestamp of when the user was created
+</ResponseField>
+
+<ResponseField name="permissions" type="array" required>
+  Array of permission strings the user has access to
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  User statistics object
+  
+  <ResponseField name="postsCreated" type="number">
+    Total number of posts created by the user
+  </ResponseField>
+  
+  <ResponseField name="commentsApproved" type="number">
+    Total number of comments approved by the user
+  </ResponseField>
+  
+  <ResponseField name="usersManaged" type="number">
+    Total number of users managed (admin only)
+  </ResponseField>
+  
+  <ResponseField name="postsEdited" type="number">
+    Total number of posts edited
+  </ResponseField>
+  
+  <ResponseField name="postsPublished" type="number">
+    Total number of posts published
+  </ResponseField>
+  
+  <ResponseField name="commentsModerated" type="number">
+    Total number of comments moderated
+  </ResponseField>
+  
+  <ResponseField name="totalViews" type="number">
+    Total views across all user's content
+  </ResponseField>
+</ResponseField>
+
+## Example User Object
+
+```json
+{
+  "id": 1,
+  "username": "admin_master",
+  "email": "admin@marketingblog.com",
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "role": "administrador",
+  "avatar": "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg",
+  "status": "active",
+  "lastLogin": "2024-01-15T10:30:00Z",
+  "createdAt": "2023-06-01T00:00:00Z",
+  "permissions": [
+    "admin_completo",
+    "asignar_roles",
+    "crear_post",
+    "editar_post_cualquiera",
+    "publicar_post"
+  ],
+  "stats": {
+    "postsCreated": 45,
+    "commentsApproved": 234,
+    "usersManaged": 12,
+    "postsPublished": 42,
+    "totalViews": 125430
+  }
+}
+```
+
+## Available Roles
+
+The system supports the following roles with their corresponding IDs:
+
+| Role ID | Role Name | Description |
+|---------|-----------|-------------|
+| 1 | administrador | Full system access, can manage users and assign roles |
+| 2 | editor | Can publish posts, edit any post, moderate comments |
+| 3 | autor | Can create and edit own posts |
+| 4 | comentador | Can only comment and react to posts |
+
+<Note>
+  The roles `creador` and `escritor` are mapped to `autor` (ID: 3) in the backend.
+</Note>
+
+## Rate Limiting
+
+API requests are rate-limited to ensure system stability:
+
+- **Standard users**: 100 requests per minute
+- **Authenticated users**: 1000 requests per minute
+- **Admin users**: 5000 requests per minute
+
+## Error Handling
+
+The Users API uses standard HTTP response codes:
+
+| Status Code | Description |
+|-------------|-------------|
+| 200 | Success |
+| 201 | Created |
+| 400 | Bad Request - Invalid parameters |
+| 401 | Unauthorized - Missing or invalid authentication |
+| 403 | Forbidden - Insufficient permissions |
+| 404 | Not Found - User doesn't exist |
+| 429 | Too Many Requests - Rate limit exceeded |
+| 500 | Internal Server Error |
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="User CRUD Operations" icon="database" href="/api/users/crud">
+    Learn how to list, update, delete users and manage roles
+  </Card>
+  
+  <Card title="User Profiles" icon="user-circle" href="/api/users/profiles">
+    Manage user profiles, activity tracking, and social links
+  </Card>
+</CardGroup>

@@ -1,0 +1,728 @@
+---
+title: 'Comments API Overview'
+description: 'Complete reference for the Comments API - creation, retrieval, interactions, and statistics'
+icon: 'comments'
+---
+
+## Introduction
+
+The Comments API allows you to manage user comments on blog posts, including creating comments, retrieving comments with nested replies, handling likes, and generating statistics about comment activity.
+
+<Note>
+  All comment endpoints support both approved and pending statuses. Comments start in `pending` status by default and require moderation before becoming visible.
+</Note>
+
+---
+
+## Get All Comments
+
+Retrieve all comments across the platform with optional filters.
+
+### Endpoint
+
+```http
+GET /api/comments
+```
+
+### Query Parameters
+
+<ParamField query="withUser" type="boolean" default="false">
+  Include full user information in the response
+</ParamField>
+
+<ParamField query="withReplies" type="boolean" default="false">
+  Include nested replies in the response
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number for pagination
+</ParamField>
+
+<ParamField query="limit" type="number" default="10">
+  Number of comments per page
+</ParamField>
+
+### Response
+
+<ResponseField name="items" type="array">
+  Array of comment objects
+  
+  <ResponseField name="id" type="number">
+    Unique comment identifier
+  </ResponseField>
+  
+  <ResponseField name="contenido" type="string">
+    Comment content text
+  </ResponseField>
+  
+  <ResponseField name="post_id" type="number">
+    ID of the post this comment belongs to
+  </ResponseField>
+  
+  <ResponseField name="usuario_id" type="number">
+    ID of the user who created the comment
+  </ResponseField>
+  
+  <ResponseField name="usuario" type="object">
+    User information (when `withUser=true`)
+    
+    <ResponseField name="id" type="number">
+      User ID
+    </ResponseField>
+    
+    <ResponseField name="username" type="string">
+      Username
+    </ResponseField>
+    
+    <ResponseField name="first_name" type="string">
+      User's first name
+    </ResponseField>
+    
+    <ResponseField name="last_name" type="string">
+      User's last name
+    </ResponseField>
+    
+    <ResponseField name="email" type="string">
+      User's email address
+    </ResponseField>
+    
+    <ResponseField name="avatar" type="string">
+      URL to user's avatar image
+    </ResponseField>
+  </ResponseField>
+  
+  <ResponseField name="status" type="string">
+    Comment status: `pending`, `approved`, `spam`, or `rejected`
+  </ResponseField>
+  
+  <ResponseField name="parent_id" type="number | null">
+    ID of parent comment (for nested replies)
+  </ResponseField>
+  
+  <ResponseField name="likes" type="number">
+    Number of likes the comment has received
+  </ResponseField>
+  
+  <ResponseField name="is_edited" type="boolean">
+    Whether the comment has been edited
+  </ResponseField>
+  
+  <ResponseField name="edited_at" type="string | null">
+    ISO 8601 timestamp of last edit
+  </ResponseField>
+  
+  <ResponseField name="depth" type="number">
+    Nesting depth level (0 for top-level comments)
+  </ResponseField>
+  
+  <ResponseField name="path" type="string">
+    Hierarchical path for nested comment tracking
+  </ResponseField>
+  
+  <ResponseField name="replies" type="array">
+    Nested array of reply comments (when `withReplies=true`)
+  </ResponseField>
+  
+  <ResponseField name="created_at" type="string">
+    ISO 8601 timestamp of creation
+  </ResponseField>
+  
+  <ResponseField name="updated_at" type="string">
+    ISO 8601 timestamp of last update
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="total" type="number">
+  Total number of comments
+</ResponseField>
+
+<ResponseField name="page" type="number">
+  Current page number
+</ResponseField>
+
+<ResponseField name="pages" type="number">
+  Total number of pages
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const response = await getAllComments();
+console.log(`Found ${response.length} comments`);
+```
+
+```javascript JavaScript
+fetch('/api/comments?withUser=true&withReplies=true')
+  .then(res => res.json())
+  .then(data => console.log(data));
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments?withUser=true" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Get Comments by Post
+
+Retrieve all comments for a specific blog post with pagination and filtering options.
+
+### Endpoint
+
+```http
+GET /api/comments?post_id={postId}
+```
+
+### Function Signature
+
+```typescript
+getCommentsByPostId(
+  postId: number,
+  options?: {
+    withUser?: boolean;
+    withReplies?: boolean;
+    page?: number;
+    limit?: number;
+  }
+): Promise<{
+  comments: Comment[];
+  total: number;
+  page: number;
+  pages: number;
+}>
+```
+
+### Parameters
+
+<ParamField path="postId" type="number" required>
+  ID of the post to retrieve comments for
+</ParamField>
+
+<ParamField body="withUser" type="boolean" default="true">
+  Include full user information
+</ParamField>
+
+<ParamField body="withReplies" type="boolean" default="true">
+  Include nested replies
+</ParamField>
+
+<ParamField body="page" type="number" default="1">
+  Page number
+</ParamField>
+
+<ParamField body="limit" type="number" default="10">
+  Comments per page
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const result = await getCommentsByPostId(42, {
+  withUser: true,
+  withReplies: true,
+  page: 1,
+  limit: 20
+});
+
+console.log(`${result.total} comments on post 42`);
+console.log(`Page ${result.page} of ${result.pages}`);
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments?post_id=42&withUser=true&withReplies=true&page=1&limit=20" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Create Comment
+
+Create a new comment or reply on a blog post.
+
+### Endpoint
+
+```http
+POST /api/comments
+```
+
+### Function Signature
+
+```typescript
+createComment(
+  commentData: Partial<Comment>
+): Promise<Comment>
+```
+
+### Request Body
+
+<ParamField body="contenido" type="string" required>
+  The comment content text
+</ParamField>
+
+<ParamField body="post_id" type="number" required>
+  ID of the post to comment on
+</ParamField>
+
+<ParamField body="usuario_id" type="number" required>
+  ID of the user creating the comment
+</ParamField>
+
+<ParamField body="parent_id" type="number">
+  ID of parent comment (for nested replies). Omit for top-level comments.
+</ParamField>
+
+<Warning>
+  New comments are created with `pending` status by default and require moderation before being visible to users.
+</Warning>
+
+### Response
+
+Returns the created comment object with all fields populated, including:
+- Auto-generated `id`
+- `status` set to `pending`
+- `likes` initialized to 0
+- `created_at` and `updated_at` timestamps
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const newComment = await createComment({
+  content: "Great article! Thanks for sharing.",
+  postId: 42,
+  authorId: 123,
+  parentId: null // Top-level comment
+});
+
+console.log(`Created comment ${newComment.id}`);
+```
+
+```typescript Reply to Comment
+const reply = await createComment({
+  content: "I agree with your point!",
+  postId: 42,
+  authorId: 456,
+  parentId: 789 // Replying to comment 789
+});
+```
+
+```bash cURL
+curl -X POST "https://api.example.com/api/comments" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contenido": "Great article!",
+    "post_id": 42,
+    "usuario_id": 123
+  }'
+```
+
+</CodeGroup>
+
+---
+
+## Get Comment Replies
+
+Retrieve all replies to a specific comment.
+
+### Endpoint
+
+```http
+GET /api/comments/{commentId}/replies
+```
+
+### Function Signature
+
+```typescript
+getCommentReplies(
+  commentId: number
+): Promise<Comment[]>
+```
+
+### Parameters
+
+<ParamField path="commentId" type="number" required>
+  ID of the parent comment
+</ParamField>
+
+### Response
+
+Returns an array of comment objects that are direct replies to the specified comment.
+
+<Note>
+  The response includes only direct replies (depth + 1). To get the full nested thread, use the `withReplies=true` parameter on the main comments endpoint.
+</Note>
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const replies = await getCommentReplies(789);
+console.log(`Comment 789 has ${replies.length} replies`);
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments/789/replies" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Like Comment
+
+Add a like to a comment.
+
+### Endpoint
+
+```http
+POST /api/comments/{commentId}/like
+```
+
+### Function Signature
+
+```typescript
+likeComment(
+  commentId: number
+): Promise<boolean>
+```
+
+### Parameters
+
+<ParamField path="commentId" type="number" required>
+  ID of the comment to like
+</ParamField>
+
+### Response
+
+Returns `true` if the like was successfully added, `false` otherwise.
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const success = await likeComment(789);
+if (success) {
+  console.log('Comment liked successfully');
+}
+```
+
+```bash cURL
+curl -X POST "https://api.example.com/api/comments/789/like" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+</CodeGroup>
+
+---
+
+## Delete Comment
+
+Permanently delete a comment.
+
+### Endpoint
+
+```http
+DELETE /api/comments/{commentId}
+```
+
+### Function Signature
+
+```typescript
+deleteComment(
+  commentId: number
+): Promise<boolean>
+```
+
+### Parameters
+
+<ParamField path="commentId" type="number" required>
+  ID of the comment to delete
+</ParamField>
+
+<Warning>
+  This action is permanent and cannot be undone. Consider updating the status to `rejected` instead if you want to preserve the comment for moderation records.
+</Warning>
+
+### Response
+
+Returns `true` if deletion was successful, `false` otherwise.
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const deleted = await deleteComment(789);
+if (deleted) {
+  console.log('Comment deleted successfully');
+}
+```
+
+```bash cURL
+curl -X DELETE "https://api.example.com/api/comments/789" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Comments Statistics
+
+Get comprehensive statistics about comments across the platform.
+
+### Endpoint
+
+```http
+GET /api/comments/stats/general
+```
+
+### Function Signature
+
+```typescript
+getCommentsStats(): Promise<{
+  total: number;
+  approved: number;
+  pending: number;
+  spam: number;
+}>
+```
+
+### Response
+
+<ResponseField name="total" type="number">
+  Total number of comments
+</ResponseField>
+
+<ResponseField name="approved" type="number">
+  Number of approved comments
+</ResponseField>
+
+<ResponseField name="pending" type="number">
+  Number of comments awaiting moderation
+</ResponseField>
+
+<ResponseField name="spam" type="number">
+  Number of comments marked as spam
+</ResponseField>
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const stats = await getCommentsStats();
+console.log(`Total: ${stats.total}`);
+console.log(`Pending moderation: ${stats.pending}`);
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments/stats/general" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Top Commented Posts
+
+Get a list of posts with the most comments.
+
+### Endpoint
+
+```http
+GET /api/comments/stats/top-commented
+```
+
+### Function Signature
+
+```typescript
+getTopCommentedPosts(
+  limit?: number
+): Promise<any[]>
+```
+
+### Query Parameters
+
+<ParamField query="limit" type="number" default="10">
+  Maximum number of posts to return
+</ParamField>
+
+### Response
+
+Returns an array of posts ordered by comment count (descending).
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const topPosts = await getTopCommentedPosts(5);
+topPosts.forEach(post => {
+  console.log(`${post.title}: ${post.comment_count} comments`);
+});
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments/stats/top-commented?limit=5" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Most Active Commenters
+
+Get a list of users who have posted the most comments.
+
+### Endpoint
+
+```http
+GET /api/comments/stats/most-active
+```
+
+### Function Signature
+
+```typescript
+getMostActiveCommenters(
+  limit?: number
+): Promise<any[]>
+```
+
+### Query Parameters
+
+<ParamField query="limit" type="number" default="10">
+  Maximum number of users to return
+</ParamField>
+
+### Response
+
+Returns an array of users ordered by comment count (descending).
+
+### Example Request
+
+<CodeGroup>
+
+```typescript TypeScript
+const activeUsers = await getMostActiveCommenters(10);
+activeUsers.forEach(user => {
+  console.log(`${user.username}: ${user.comment_count} comments`);
+});
+```
+
+```bash cURL
+curl -X GET "https://api.example.com/api/comments/stats/most-active?limit=10" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+</CodeGroup>
+
+---
+
+## Helper Functions
+
+### Get Pending Comments
+
+Filter comments by pending status (local/client-side operation).
+
+```typescript
+getPendingComments(): Comment[]
+```
+
+Returns all comments with `status === 'pending'`.
+
+### Get Comments by Post (Local)
+
+Filter comments by post ID (local/client-side operation).
+
+```typescript
+getCommentsByPost(
+  postId: string | number
+): Comment[]
+```
+
+Returns all comments for the specified post from local store.
+
+---
+
+## Nested Replies Structure
+
+Comments support unlimited nesting depth with the following structure:
+
+<Note>
+  The API uses `parent_id`, `depth`, and `path` fields to maintain the comment hierarchy:
+  
+  - **parent_id**: References the immediate parent comment (null for top-level)
+  - **depth**: Integer representing nesting level (0 = top-level)
+  - **path**: Hierarchical string path for efficient tree queries
+  - **replies**: Array of nested comment objects (when `withReplies=true`)
+</Note>
+
+### Example Nested Structure
+
+```json
+{
+  "id": 1,
+  "contenido": "Top-level comment",
+  "parent_id": null,
+  "depth": 0,
+  "path": "1",
+  "replies": [
+    {
+      "id": 2,
+      "contenido": "First reply",
+      "parent_id": 1,
+      "depth": 1,
+      "path": "1.2",
+      "replies": [
+        {
+          "id": 3,
+          "contenido": "Nested reply",
+          "parent_id": 2,
+          "depth": 2,
+          "path": "1.2.3",
+          "replies": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## Data Transformation
+
+The API automatically transforms between backend (snake_case) and frontend (camelCase) formats:
+
+**Backend Format** → **Frontend Format**
+- `contenido` → `content`
+- `post_id` → `postId`
+- `usuario_id` → `authorId`
+- `parent_id` → `parentId`
+- `is_edited` → `isEdited`
+- `edited_at` → `editedAt`
+- `created_at` → `createdAt`
+- `updated_at` → `updatedAt`
+
+<Note>
+  All transformations are handled automatically by `transformCommentFromBackend()` and `transformCommentToBackend()` functions in commentsService.ts:16-69.
+</Note>

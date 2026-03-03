@@ -1,0 +1,937 @@
+---
+title: 'User Profiles'
+description: 'Manage user profiles, activity tracking, preferences, and social links'
+icon: 'address-card'
+---
+
+## Introduction
+
+User Profiles extend the basic User object with additional information like bio, social links, preferences, detailed statistics, and activity history. Profiles are used to display rich user information on the platform.
+
+<Note>
+  The backend uses the `/users` endpoint for profile operations. The `/profiles` endpoint mentioned in the frontend is mapped to `/users` automatically.
+</Note>
+
+## UserProfile Object
+
+The UserProfile object contains comprehensive user information:
+
+<ResponseField name="id" type="number" required>
+  Unique identifier for the user
+</ResponseField>
+
+<ResponseField name="firstName" type="string" required>
+  User's first name
+</ResponseField>
+
+<ResponseField name="lastName" type="string" required>
+  User's last name
+</ResponseField>
+
+<ResponseField name="username" type="string" required>
+  Unique username
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  User's email address
+</ResponseField>
+
+<ResponseField name="role" type="string" required>
+  User's role (administrador, editor, autor, comentador)
+</ResponseField>
+
+<ResponseField name="avatar" type="string" required>
+  URL to user's avatar image
+</ResponseField>
+
+<ResponseField name="coverImage" type="string">
+  URL to user's profile cover image
+</ResponseField>
+
+<ResponseField name="bio" type="string">
+  User's biography or description
+</ResponseField>
+
+<ResponseField name="website" type="string">
+  User's personal website URL
+</ResponseField>
+
+<ResponseField name="location" type="string">
+  User's location (e.g., "Madrid, España")
+</ResponseField>
+
+<ResponseField name="phone" type="string">
+  User's phone number
+</ResponseField>
+
+<ResponseField name="birthDate" type="string">
+  User's birth date in ISO 8601 format
+</ResponseField>
+
+<ResponseField name="status" type="string" required>
+  Account status: `active`, `inactive`, or `suspended`
+</ResponseField>
+
+<ResponseField name="isVerified" type="boolean" required>
+  Whether the user's account is verified
+</ResponseField>
+
+<ResponseField name="onlineStatus" type="string" required>
+  Current online status: `online`, `offline`, or `away`
+</ResponseField>
+
+<ResponseField name="lastLogin" type="string" required>
+  ISO 8601 timestamp of last login
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 timestamp of account creation
+</ResponseField>
+
+<ResponseField name="updatedAt" type="string" required>
+  ISO 8601 timestamp of last profile update
+</ResponseField>
+
+<ResponseField name="socialLinks" type="object">
+  Social media links
+  
+  <ResponseField name="twitter" type="string">
+    Twitter/X username or URL
+  </ResponseField>
+  
+  <ResponseField name="linkedin" type="string">
+    LinkedIn profile URL
+  </ResponseField>
+  
+  <ResponseField name="github" type="string">
+    GitHub username or URL
+  </ResponseField>
+  
+  <ResponseField name="instagram" type="string">
+    Instagram username or URL
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="preferences" type="object">
+  User preferences (see [UserPreferences](#user-preferences-object) section)
+</ResponseField>
+
+<ResponseField name="stats" type="object">
+  User statistics (see [UserStats](#user-statistics-object) section)
+</ResponseField>
+
+<ResponseField name="activity" type="array">
+  Array of recent user activities (see [UserActivity](#user-activity-object) section)
+</ResponseField>
+
+---
+
+## Get User Profile
+
+Retrieve a complete user profile by user ID.
+
+```http
+GET /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X GET "https://api.example.com/api/v1/users/1" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```javascript JavaScript
+const userId = 1;
+const profile = await apiClient.get(`/users/${userId}`);
+
+// Transform to UserProfile format
+const userProfile = {
+  id: profile.id,
+  username: profile.username || `user${profile.id}`,
+  email: profile.email,
+  firstName: profile.firstName || '',
+  lastName: profile.lastName || '',
+  avatar: profile.avatar || `https://ui-avatars.com/api/?name=${profile.firstName}+${profile.lastName}`,
+  coverImage: profile.coverImage || '',
+  bio: profile.bio || '',
+  location: profile.location || '',
+  website: profile.website || '',
+  socialLinks: profile.socialLinks || {},
+  role: profile.rol?.nombre || 'autor',
+  status: profile.status || 'active',
+  // ... other fields
+};
+```
+
+```python Python
+import requests
+
+user_id = 1
+response = requests.get(
+    f"https://api.example.com/api/v1/users/{user_id}",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"}
+)
+profile = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "id": 1,
+  "firstName": "Juan",
+  "lastName": "Pérez",
+  "username": "admin_master",
+  "email": "admin@marketingblog.com",
+  "role": "administrador",
+  "avatar": "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg",
+  "coverImage": "https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg",
+  "bio": "Administrador principal del blog. Especialista en marketing digital con más de 10 años de experiencia.",
+  "website": "https://juanperez.com",
+  "location": "Madrid, España",
+  "status": "active",
+  "isVerified": true,
+  "onlineStatus": "online",
+  "lastLogin": "2024-01-15T10:30:00Z",
+  "createdAt": "2023-06-01T00:00:00Z",
+  "updatedAt": "2024-01-15T10:30:00Z",
+  "socialLinks": {
+    "twitter": "@juanperez_mkt",
+    "linkedin": "https://linkedin.com/in/juanperez",
+    "github": "juanperez-dev",
+    "instagram": "@juanperez.marketing"
+  },
+  "stats": {
+    "postsCreated": 45,
+    "postsPublished": 42,
+    "totalViews": 125430,
+    "totalLikes": 2340,
+    "totalComments": 567,
+    "followers": 1250,
+    "following": 89,
+    "profileViews": 5670
+  }
+}
+```
+
+---
+
+## Update User Profile
+
+Update a user's profile information including bio, location, website, and social links.
+
+```http
+PATCH /api/v1/users/{id}
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="firstName" type="string">
+  User's first name
+</ParamField>
+
+<ParamField body="lastName" type="string">
+  User's last name
+</ParamField>
+
+<ParamField body="email" type="string">
+  User's email address
+</ParamField>
+
+<ParamField body="bio" type="string">
+  User biography or description
+</ParamField>
+
+<ParamField body="location" type="string">
+  User's location
+</ParamField>
+
+<ParamField body="website" type="string">
+  User's personal website URL
+</ParamField>
+
+<ParamField body="avatar" type="string">
+  URL to user's avatar image
+</ParamField>
+
+<ParamField body="socialLinks" type="object">
+  Social media links object with keys: twitter, linkedin, github, instagram
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH "https://api.example.com/api/v1/users/1" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bio": "Marketing digital expert with 10+ years experience",
+    "location": "Barcelona, España",
+    "website": "https://juanperez.com",
+    "socialLinks": {
+      "twitter": "@juanperez_mkt",
+      "linkedin": "https://linkedin.com/in/juanperez",
+      "github": "juanperez-dev"
+    }
+  }'
+```
+
+```javascript JavaScript
+const userId = 1;
+const updates = {
+  bio: 'Marketing digital expert with 10+ years experience',
+  location: 'Barcelona, España',
+  website: 'https://juanperez.com',
+  socialLinks: {
+    twitter: '@juanperez_mkt',
+    linkedin: 'https://linkedin.com/in/juanperez',
+    github: 'juanperez-dev'
+  }
+};
+
+const updatedProfile = await apiClient.patch(
+  `/users/${userId}`,
+  updates
+);
+```
+
+```python Python
+import requests
+
+user_id = 1
+updates = {
+    "bio": "Marketing digital expert with 10+ years experience",
+    "location": "Barcelona, España",
+    "website": "https://juanperez.com",
+    "socialLinks": {
+        "twitter": "@juanperez_mkt",
+        "linkedin": "https://linkedin.com/in/juanperez"
+    }
+}
+
+response = requests.patch(
+    f"https://api.example.com/api/v1/users/{user_id}",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+    json=updates
+)
+updated_profile = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+Returns the updated UserProfile object.
+
+---
+
+## Upload Avatar
+
+Upload a new avatar image for a user.
+
+```http
+POST /api/v1/users/{id}/avatar
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="file" type="file" required>
+  Image file to upload (JPEG, PNG, GIF). Maximum size: 5MB
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.example.com/api/v1/users/1/avatar" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "file=@avatar.jpg"
+```
+
+```javascript JavaScript
+const userId = 1;
+const imageFile = document.querySelector('input[type="file"]').files[0];
+
+const response = await apiClient.upload(
+  `/users/${userId}/avatar`,
+  imageFile
+);
+
+const avatarUrl = response.avatar || response.avatarUrl || response.secure_url;
+console.log('New avatar URL:', avatarUrl);
+```
+
+```python Python
+import requests
+
+user_id = 1
+
+with open('avatar.jpg', 'rb') as f:
+    files = {'file': f}
+    response = requests.post(
+        f"https://api.example.com/api/v1/users/{user_id}/avatar",
+        headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+        files=files
+    )
+    
+avatar_data = response.json()
+avatar_url = avatar_data.get('avatarUrl') or avatar_data.get('avatar')
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "avatarUrl": "https://storage.example.com/avatars/user-1-avatar.jpg",
+  "user": {
+    "id": 1,
+    "avatar": "https://storage.example.com/avatars/user-1-avatar.jpg"
+  }
+}
+```
+
+<Note>
+  The response format may vary. The URL can be found in `avatar`, `avatarUrl`, `secure_url`, or `secureUrl` fields.
+</Note>
+
+---
+
+## Upload Cover Image
+
+Upload a new cover image for a user's profile.
+
+```http
+POST /api/v1/users/{id}/cover
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Body Parameters
+
+<ParamField body="file" type="file" required>
+  Image file to upload (JPEG, PNG, GIF). Maximum size: 10MB. Recommended dimensions: 1200x400px
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.example.com/api/v1/users/1/cover" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -F "file=@cover.jpg"
+```
+
+```javascript JavaScript
+const userId = 1;
+const imageFile = document.querySelector('input[type="file"]').files[0];
+
+const response = await apiClient.upload(
+  `/users/${userId}/cover`,
+  imageFile
+);
+
+const coverUrl = response.coverImage || response.coverUrl || response.secure_url;
+console.log('New cover URL:', coverUrl);
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "coverUrl": "https://storage.example.com/covers/user-1-cover.jpg",
+  "user": {
+    "id": 1,
+    "coverImage": "https://storage.example.com/covers/user-1-cover.jpg"
+  }
+}
+```
+
+---
+
+## Search Users
+
+Search for users by name, username, or email.
+
+```http
+GET /api/v1/profiles/search
+```
+
+<Note>
+  This is a frontend-only endpoint that uses local search. For production, implement server-side search.
+</Note>
+
+### Query Parameters
+
+<ParamField query="q" type="string" required>
+  Search query (matches firstName, lastName, username, or email)
+</ParamField>
+
+<ParamField query="page" type="number" default="1">
+  Page number for pagination
+</ParamField>
+
+<ParamField query="limit" type="number" default="10">
+  Number of results per page
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```javascript JavaScript
+const query = 'juan';
+const params = { page: 1, limit: 10 };
+
+const results = await searchUsers(query, params);
+console.log('Found users:', results.users);
+console.log('Total results:', results.total);
+```
+
+```python Python
+import requests
+
+params = {
+    "q": "juan",
+    "page": 1,
+    "limit": 10
+}
+
+response = requests.get(
+    "https://api.example.com/api/v1/profiles/search",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+    params=params
+)
+results = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "users": [
+    {
+      "id": 1,
+      "firstName": "Juan",
+      "lastName": "Pérez",
+      "username": "admin_master",
+      "email": "admin@marketingblog.com",
+      "avatar": "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg",
+      "role": "administrador",
+      "isVerified": true
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "totalPages": 1
+}
+```
+
+---
+
+## Get Profile Activity
+
+Retrieve a user's recent activity history.
+
+```http
+GET /api/v1/profiles/{id}/activity
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="page" type="number" default="1">
+  Page number for pagination
+</ParamField>
+
+<ParamField query="limit" type="number" default="20">
+  Number of activities per page
+</ParamField>
+
+<ParamField query="type" type="string" default="all">
+  Filter by activity type: `all`, `post_created`, `post_published`, `comment_added`, `profile_updated`, `follow`, `like_given`
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```javascript JavaScript
+const userId = 1;
+const params = { page: 1, limit: 20, type: 'post_published' };
+
+const activityData = await getProfileActivity(userId, params);
+console.log('Activities:', activityData.activities);
+```
+
+```python Python
+import requests
+
+user_id = 1
+params = {
+    "page": 1,
+    "limit": 20,
+    "type": "post_published"
+}
+
+response = requests.get(
+    f"https://api.example.com/api/v1/profiles/{user_id}/activity",
+    headers={"Authorization": "Bearer YOUR_ACCESS_TOKEN"},
+    params=params
+)
+activity_data = response.json()
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "activities": [
+    {
+      "id": "1",
+      "type": "post_published",
+      "description": "Publicó un nuevo post",
+      "target": "Guía Completa de SEO 2024",
+      "createdAt": "2024-01-15T09:30:00Z"
+    },
+    {
+      "id": "2",
+      "type": "comment_added",
+      "description": "Comentó en",
+      "target": "Email Marketing: Automatizaciones",
+      "content": "Excelente artículo, muy completo.",
+      "createdAt": "2024-01-14T16:20:00Z"
+    },
+    {
+      "id": "3",
+      "type": "profile_updated",
+      "description": "Actualizó su perfil",
+      "createdAt": "2024-01-14T12:15:00Z"
+    }
+  ],
+  "total": 3,
+  "page": 1,
+  "totalPages": 1
+}
+```
+
+---
+
+## Get Profile Statistics
+
+Retrieve detailed statistics for a user's profile.
+
+```http
+GET /api/v1/profiles/{id}/stats
+```
+
+### Path Parameters
+
+<ParamField path="id" type="number" required>
+  The unique identifier of the user
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="timeRange" type="string" default="30d">
+  Time range for statistics: `7d`, `30d`, or `90d`
+</ParamField>
+
+### Example Request
+
+<CodeGroup>
+```javascript JavaScript
+const userId = 1;
+const timeRange = '30d';
+
+const stats = await getProfileStats(userId, timeRange);
+console.log('Profile stats:', stats);
+```
+</CodeGroup>
+
+### Example Response
+
+```json
+{
+  "postsCreated": 45,
+  "postsPublished": 42,
+  "totalViews": 125430,
+  "totalLikes": 2340,
+  "totalComments": 567,
+  "followers": 1250,
+  "following": 89,
+  "likesReceived": 3420,
+  "commentsReceived": 890,
+  "profileViews": 5670,
+  "dailyViews": [
+    {
+      "date": "2024-01-01",
+      "views": 150,
+      "likes": 12,
+      "comments": 5
+    }
+  ],
+  "postsByCategory": [
+    {
+      "name": "SEO",
+      "value": 12,
+      "color": "#3B82F6"
+    },
+    {
+      "name": "SEM",
+      "value": 8,
+      "color": "#10B981"
+    }
+  ]
+}
+```
+
+---
+
+## User Preferences Object
+
+<ResponseField name="emailNotifications" type="boolean">
+  Enable email notifications
+</ResponseField>
+
+<ResponseField name="pushNotifications" type="boolean">
+  Enable push notifications
+</ResponseField>
+
+<ResponseField name="marketingEmails" type="boolean">
+  Allow marketing emails
+</ResponseField>
+
+<ResponseField name="theme" type="string">
+  UI theme: `light`, `dark`, or `system`
+</ResponseField>
+
+<ResponseField name="language" type="string">
+  Preferred language code (e.g., "es", "en")
+</ResponseField>
+
+<ResponseField name="timezone" type="string">
+  User's timezone (e.g., "Europe/Madrid")
+</ResponseField>
+
+<ResponseField name="defaultEditor" type="string">
+  Preferred editor: `markdown`, `wysiwyg`, or `hybrid`
+</ResponseField>
+
+<ResponseField name="autoSave" type="boolean">
+  Enable auto-save for drafts
+</ResponseField>
+
+<ResponseField name="showSocialLinks" type="boolean">
+  Display social links on profile
+</ResponseField>
+
+<ResponseField name="showEmail" type="boolean">
+  Display email address on profile
+</ResponseField>
+
+<ResponseField name="profileVisibility" type="string">
+  Profile visibility: `public`, `users`, `followers`, or `private`
+</ResponseField>
+
+<ResponseField name="allowDirectMessages" type="string">
+  Who can send direct messages: `everyone`, `followers`, or `none`
+</ResponseField>
+
+<ResponseField name="showOnlineStatus" type="boolean">
+  Show online/offline status
+</ResponseField>
+
+<ResponseField name="allowAnalytics" type="boolean">
+  Allow analytics tracking
+</ResponseField>
+
+<ResponseField name="indexPosts" type="boolean">
+  Allow search engines to index posts
+</ResponseField>
+
+<ResponseField name="allowComments" type="boolean">
+  Allow comments on posts
+</ResponseField>
+
+<ResponseField name="moderateComments" type="boolean">
+  Require comment moderation
+</ResponseField>
+
+---
+
+## User Statistics Object
+
+<ResponseField name="postsCreated" type="number">
+  Total number of posts created
+</ResponseField>
+
+<ResponseField name="postsPublished" type="number">
+  Total number of published posts
+</ResponseField>
+
+<ResponseField name="totalViews" type="number">
+  Total views across all content
+</ResponseField>
+
+<ResponseField name="totalLikes" type="number">
+  Total likes received
+</ResponseField>
+
+<ResponseField name="totalComments" type="number">
+  Total comments received
+</ResponseField>
+
+<ResponseField name="followers" type="number">
+  Number of followers
+</ResponseField>
+
+<ResponseField name="following" type="number">
+  Number of users following
+</ResponseField>
+
+<ResponseField name="likesReceived" type="number">
+  Total likes received on content
+</ResponseField>
+
+<ResponseField name="commentsReceived" type="number">
+  Total comments received
+</ResponseField>
+
+<ResponseField name="profileViews" type="number">
+  Number of profile page views
+</ResponseField>
+
+<ResponseField name="postsGrowth" type="number">
+  Percentage growth in posts (optional)
+</ResponseField>
+
+<ResponseField name="viewsGrowth" type="number">
+  Percentage growth in views (optional)
+</ResponseField>
+
+<ResponseField name="likesGrowth" type="number">
+  Percentage growth in likes (optional)
+</ResponseField>
+
+<ResponseField name="followersGrowth" type="number">
+  Percentage growth in followers (optional)
+</ResponseField>
+
+---
+
+## User Activity Object
+
+<ResponseField name="id" type="string" required>
+  Unique activity identifier
+</ResponseField>
+
+<ResponseField name="type" type="string" required>
+  Activity type: `post_created`, `post_published`, `comment_added`, `profile_updated`, `follow`, or `like_given`
+</ResponseField>
+
+<ResponseField name="description" type="string" required>
+  Human-readable activity description
+</ResponseField>
+
+<ResponseField name="target" type="string">
+  Target of the activity (e.g., post title, user name)
+</ResponseField>
+
+<ResponseField name="content" type="string">
+  Additional content (e.g., comment text)
+</ResponseField>
+
+<ResponseField name="createdAt" type="string" required>
+  ISO 8601 timestamp of activity
+</ResponseField>
+
+<ResponseField name="metadata" type="object">
+  Additional metadata about the activity
+</ResponseField>
+
+---
+
+## Additional Operations
+
+### Check Username Availability
+
+```javascript
+const result = await checkUsernameAvailability('new_username', 'current_username');
+console.log('Available:', result.available);
+```
+
+### Check Email Availability
+
+```javascript
+const result = await checkEmailAvailability('new@email.com', 'current@email.com');
+console.log('Available:', result.available);
+```
+
+### Change Password
+
+```javascript
+await changePassword(userId, 'currentPassword', 'newPassword');
+```
+
+### Export User Data
+
+```javascript
+const result = await exportUserData(userId);
+console.log('Download URL:', result.downloadUrl);
+```
+
+### Request Account Deletion
+
+```javascript
+await requestAccountDeletion(userId, 'Reason for deletion');
+```
+
+<Warning>
+  These operations are currently frontend-only. Implement corresponding backend endpoints for production use.
+</Warning>
+
+---
+
+## Related Resources
+
+<CardGroup cols={2}>
+  <Card title="Users Overview" icon="info-circle" href="/api/users/overview">
+    Learn about the User object and authentication
+  </Card>
+  
+  <Card title="User CRUD Operations" icon="database" href="/api/users/crud">
+    Manage users, roles, and permissions
+  </Card>
+</CardGroup>
